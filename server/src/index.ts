@@ -14,10 +14,22 @@ import { createAuthRouter } from './routes/auth';
 import { createRoomsRouter } from './routes/rooms';
 import { createUsersRouter } from './routes/users';
 
-const serviceAccount = require('../serviceAccountKey.json');
+let credential: admin.credential.Credential;
+
+if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
+  const parsedServiceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
+  credential = admin.credential.cert(parsedServiceAccount);
+} else if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
+  const decodedJson = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8');
+  credential = admin.credential.cert(JSON.parse(decodedJson));
+} else {
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
+  const localServiceAccount = require('../serviceAccountKey.json');
+  credential = admin.credential.cert(localServiceAccount);
+}
 
 admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount),
+  credential,
 });
 
 console.log('✅ Firebase Admin initialized');
