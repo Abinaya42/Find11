@@ -19,19 +19,7 @@ export const SplashPage: React.FC = () => {
     <div style={pageStyle}>
       <div style={cardStyle}>
         <div style={logoBadgeStyle}>
-          <svg
-            width="34"
-            height="34"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="#4ADE80"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-            <path d="m15 5 4 4" />
-          </svg>
+          <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
         </div>
 
         <h1 style={titleStyle}>Find 11</h1>

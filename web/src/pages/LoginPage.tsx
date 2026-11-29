@@ -51,19 +51,7 @@ export const LoginPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={headerWrapStyle}>
             <div style={logoBadgeStyle}>
-              <svg
-                width="26"
-                height="26"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="#05160E"
-                strokeWidth="2.3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-                <path d="m15 5 4 4" />
-              </svg>
+              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
             </div>
 
             <h1 style={titleStyle}>Grab a Brush</h1>
