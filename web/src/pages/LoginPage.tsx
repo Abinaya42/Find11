@@ -51,7 +51,7 @@ export const LoginPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={headerWrapStyle}>
             <div style={logoBadgeStyle}>
-              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit' }} />
             </div>
 
             <h1 style={titleStyle}>Grab a Brush</h1>
