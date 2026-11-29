@@ -1,1 +1,1 @@
-export default { server: { port: 5173, strictPort: true, allowedHosts: true } };
+export default { server: { port: 5173, host: true, strictPort: true, allowedHosts: true } };

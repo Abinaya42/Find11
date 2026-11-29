@@ -14,7 +14,10 @@ import { createAuthRouter } from './routes/auth';
 import { createRoomsRouter } from './routes/rooms';
 import { createUsersRouter } from './routes/users';
 
-let credential: admin.credential.Credential;
+import fs from 'fs';
+import path from 'path';
+
+let credential: admin.credential.Credential | undefined;
 
 if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
   const parsedServiceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
@@ -23,9 +26,24 @@ if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
   const decodedJson = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8');
   credential = admin.credential.cert(JSON.parse(decodedJson));
 } else {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const localServiceAccount = require('../serviceAccountKey.json');
-  credential = admin.credential.cert(localServiceAccount);
+  const possiblePaths = [
+    path.resolve(__dirname, '..', 'serviceAccountKey.json'),
+    path.resolve(__dirname, 'serviceAccountKey.json'),
+    path.resolve(process.cwd(), 'serviceAccountKey.json'),
+    path.resolve(process.cwd(), 'server', 'serviceAccountKey.json'),
+  ];
+  for (const p of possiblePaths) {
+    if (fs.existsSync(p)) {
+      // eslint-disable-next-line @typescript-eslint/no-var-requires
+      const localServiceAccount = require(p);
+      credential = admin.credential.cert(localServiceAccount);
+      break;
+    }
+  }
+}
+
+if (!credential) {
+  throw new Error('No Firebase service account credential found.');
 }
 
 admin.initializeApp({
@@ -55,6 +73,9 @@ const isOriginAllowed = (origin?: string): boolean => {
   if (!origin) return true;
   if (allowedOrigins.includes(origin)) return true;
   if (origin.startsWith('http://localhost:')) return true;
+  if (origin.startsWith('http://127.0.0.1:')) return true;
+  if (origin.startsWith('http://192.168.')) return true;
+  if (origin.startsWith('http://10.')) return true;
   if (origin.endsWith('.onrender.com')) return true;
   return false;
 };
