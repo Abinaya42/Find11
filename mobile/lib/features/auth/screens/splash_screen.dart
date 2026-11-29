@@ -32,27 +32,35 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             colors: [Color(0xFF667eea), Color(0xFF764ba2)],
           ),
         ),
-        child: const Center(
+        child: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text('🎨', style: TextStyle(fontSize: 80)),
-              SizedBox(height: 20),
-              Text(
-                'Guess 11',
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  width: 120,
+                  height: 120,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Find 11',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 36,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 4,
+                  letterSpacing: 2,
                 ),
               ),
-              SizedBox(height: 8),
-              Text(
+              const SizedBox(height: 8),
+              const Text(
                 'Draw • Guess • Win',
                 style: TextStyle(color: Colors.white70, fontSize: 18),
               ),
-              SizedBox(height: 48),
+              const SizedBox(height: 48),
               CircularProgressIndicator(color: Colors.white),
             ],
           ),
