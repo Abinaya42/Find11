@@ -34,37 +34,36 @@ export const LoginPage: React.FC = () => {
     setServerError('');
     try {
       await login(data.email, data.password);
-      toast.success('Signed in.');
+      toast.success('Signed in successfully.');
       navigate('/home');
     } catch (err: any) {
-      setServerError(err?.message || 'Sign in failed');
+      setServerError(err?.message || 'Sign in failed. Please check your credentials.');
     }
   };
 
   return (
     <div style={pageStyle}>
       <div style={cardWrapperStyle}>
-        <div style={cardOffsetShadowStyle} />
-
-        <div style={ribbonBadgeStyle}>Sketch &amp; Guess!</div>
-
         <div style={cardStyle}>
+          {/* Logo and Header */}
           <div style={headerWrapStyle}>
             <div style={logoBadgeStyle}>
-              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 'inherit' }} />
+              <img src="/logo.png" alt="Find 11" style={logoImgStyle} />
             </div>
 
-            <h1 style={titleStyle}>Grab a Brush</h1>
-            <p style={subtitleStyle}>Sign in to join your room and start sketching</p>
+            <h1 style={titleStyle}>Find 11</h1>
+            <p style={subtitleStyle}>Sign in to enter multiplayer game rooms</p>
           </div>
 
+          {/* Form */}
           <form onSubmit={handleSubmit(onSubmit)} style={formStyle}>
             <div>
-              <label style={labelStyle}>Email</label>
+              <label style={labelStyle}>Email Address</label>
               <input
                 {...emailRegister}
                 type="email"
                 placeholder="player@example.com"
+                autoComplete="email"
                 onFocus={() => setFocusedField('email')}
                 onBlur={(e) => {
                   setFocusedField(null);
@@ -81,6 +80,7 @@ export const LoginPage: React.FC = () => {
                 {...passwordRegister}
                 type="password"
                 placeholder="••••••••"
+                autoComplete="current-password"
                 onFocus={() => setFocusedField('password')}
                 onBlur={(e) => {
                   setFocusedField(null);
@@ -100,12 +100,12 @@ export const LoginPage: React.FC = () => {
             {serverError && <div style={errorBoxStyle}>{serverError}</div>}
 
             <button type="submit" disabled={isLoading} style={submitBtn(isLoading)}>
-              {isLoading ? 'Entering Room...' : 'Enter Game Room →'}
+              {isLoading ? 'Signing In...' : 'Sign In to Play →'}
             </button>
           </form>
 
           <p style={footerTextStyle}>
-            New around here?{' '}
+            New player?{' '}
             <Link to="/register" style={registerLinkStyle}>
               Create an account
             </Link>
@@ -116,92 +116,70 @@ export const LoginPage: React.FC = () => {
   );
 };
 
+// ── Styles (White and Light Green Theme) ─────────────────────────────────────
 const pageStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   minHeight: '100vh',
-  padding: 20,
-  backgroundColor: '#05160E',
-  backgroundImage: 'radial-gradient(#164E32 1.25px, transparent 1.25px)',
-  backgroundSize: '18px 18px',
+  padding: 16,
+  backgroundColor: '#F8FAF9',
 };
 
 const cardWrapperStyle: React.CSSProperties = {
-  position: 'relative',
-  maxWidth: 420,
   width: '100%',
-};
-
-const cardOffsetShadowStyle: React.CSSProperties = {
-  position: 'absolute',
-  inset: 0,
-  transform: 'translate(8px, 8px)',
-  borderRadius: 18,
-  background: '#030E09',
-  border: '1.5px solid #133B27',
-  zIndex: 0,
-};
-
-const ribbonBadgeStyle: React.CSSProperties = {
-  position: 'absolute',
-  top: -12,
-  right: 18,
-  zIndex: 3,
-  background: '#FACC15',
-  color: '#05160E',
-  fontSize: 12,
-  fontWeight: 800,
-  padding: '5px 12px',
-  borderRadius: 8,
-  border: '1.5px solid #05160E',
-  boxShadow: '2px 2px 0px #05160E',
-  transform: 'rotate(3deg)',
-  letterSpacing: 0.2,
+  maxWidth: 420,
 };
 
 const cardStyle: React.CSSProperties = {
-  position: 'relative',
-  zIndex: 1,
-  padding: '32px 28px',
-  width: '100%',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 18,
-  boxSizing: 'border-box',
+  backgroundColor: '#FFFFFF',
+  borderRadius: 20,
+  padding: '28px 24px',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 20,
 };
 
 const headerWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
   textAlign: 'center',
-  marginBottom: 24,
 };
 
 const logoBadgeStyle: React.CSSProperties = {
-  width: 54,
-  height: 54,
-  margin: '0 auto 12px',
-  borderRadius: 14,
-  background: '#84CC16',
-  border: '2px solid #05160E',
-  boxShadow: '3px 3px 0px #05160E',
+  width: 64,
+  height: 64,
+  borderRadius: 16,
+  background: '#F0FDF4',
+  border: '1.5px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  transform: 'rotate(-4deg)',
+  padding: 4,
+  marginBottom: 12,
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.15)',
+};
+
+const logoImgStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'contain',
 };
 
 const titleStyle: React.CSSProperties = {
-  fontSize: 28,
+  fontSize: 24,
   fontWeight: 800,
-  color: '#ECFDF5',
-  margin: '0 0 6px',
-  letterSpacing: -0.3,
+  color: '#0F291E',
+  letterSpacing: -0.5,
 };
 
 const subtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
-  fontSize: 14,
-  margin: 0,
+  fontSize: 13,
+  color: '#64748B',
+  marginTop: 4,
 };
 
 const formStyle: React.CSSProperties = {
@@ -214,82 +192,85 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#0F291E',
   marginBottom: 6,
 };
 
 const inputStyle = (hasError: boolean, isFocused: boolean): React.CSSProperties => ({
   width: '100%',
-  padding: '12px 14px',
+  height: 46,
   borderRadius: 12,
-  border: `1.5px solid ${
-    isFocused ? '#4ADE80' : hasError ? '#F87171' : '#1F6B46'
-  }`,
-  background: '#071A11',
-  fontSize: 15,
-  color: '#ECFDF5',
+  border: hasError
+    ? '1.5px solid #EF4444'
+    : isFocused
+    ? '1.5px solid #22C55E'
+    : '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
+  padding: '0 14px',
+  fontSize: 14,
+  color: '#0F291E',
   outline: 'none',
   boxSizing: 'border-box',
-  boxShadow: isFocused
-    ? '0 0 0 3px rgba(74, 222, 128, 0.25), 0 0 14px rgba(34, 197, 94, 0.35)'
-    : 'none',
-  transition: 'border-color 0.15s ease, box-shadow 0.15s ease',
+  transition: 'border-color 0.15s ease',
 });
 
 const errStyle: React.CSSProperties = {
-  color: '#FCA5A5',
+  display: 'block',
   fontSize: 12,
   fontWeight: 600,
-  marginTop: 5,
-  display: 'block',
+  color: '#DC2626',
+  marginTop: 4,
 };
 
 const forgotRowStyle: React.CSSProperties = {
-  textAlign: 'right',
-  marginTop: -2,
+  display: 'flex',
+  justifyContent: 'flex-end',
 };
 
 const forgotLinkStyle: React.CSSProperties = {
-  color: '#A7F3D0',
   fontSize: 13,
   fontWeight: 600,
-  textDecoration: 'underline',
+  color: '#15803D',
+  textDecoration: 'none',
 };
 
 const errorBoxStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #22C55E',
-  borderRadius: 10,
+  backgroundColor: '#FEE2E2',
+  border: '1px solid #FCA5A5',
+  color: '#B91C1C',
   padding: '10px 14px',
-  color: '#ECFDF5',
+  borderRadius: 10,
   fontSize: 13,
   fontWeight: 600,
+  lineHeight: 1.4,
 };
 
 const submitBtn = (loading: boolean): React.CSSProperties => ({
-  background: loading ? '#143827' : '#22C55E',
-  color: loading ? '#86EFAC' : '#05160E',
-  padding: '13px 20px',
-  fontSize: 16,
-  fontWeight: 800,
   width: '100%',
-  marginTop: 6,
+  height: 48,
   borderRadius: 12,
-  border: '2px solid #05160E',
-  boxShadow: loading ? 'none' : '0 4px 0 #05160E',
+  background: loading ? '#86EFAC' : '#22C55E',
+  color: '#FFFFFF',
+  border: 'none',
+  fontSize: 15,
+  fontWeight: 700,
   cursor: loading ? 'not-allowed' : 'pointer',
-  transition: 'transform 0.1s ease, box-shadow 0.1s ease',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+  marginTop: 4,
+  transition: 'background-color 0.15s ease',
 });
 
 const footerTextStyle: React.CSSProperties = {
+  fontSize: 13,
+  color: '#64748B',
   textAlign: 'center',
-  marginTop: 20,
-  color: '#A7F3D0',
-  fontSize: 14,
 };
 
 const registerLinkStyle: React.CSSProperties = {
-  color: '#4ADE80',
+  color: '#15803D',
   fontWeight: 700,
-  textDecoration: 'underline',
+  textDecoration: 'none',
 };

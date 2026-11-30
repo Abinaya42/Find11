@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AppLayout } from '../components/AppLayout';
 
 export const JoinRoomPage: React.FC = () => {
   const navigate = useNavigate();
@@ -19,158 +20,140 @@ export const JoinRoomPage: React.FC = () => {
   const isReady = code.length === 6;
 
   return (
-    <div style={pageStyle}>
-      <div style={cardStyle}>
-        <div style={badgeStyle}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
-            <path d="M13 5v2" />
-            <path d="M13 17v2" />
-            <path d="M13 11v2" />
-          </svg>
-        </div>
+    <AppLayout title="Join Room" showBack>
+      <div style={containerStyle}>
+        <div style={cardStyle}>
+          <div style={badgeStyle}>
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+              <path d="M6 12h4m-2-2v4"></path>
+              <circle cx="17" cy="12" r="1"></circle>
+            </svg>
+          </div>
 
-        <h1 style={titleStyle}>Join Room</h1>
-        <p style={subtitleStyle}>
-          Enter the 6-character room code to join a game.
-        </p>
+          <h1 style={titleStyle}>Enter Room Code</h1>
+          <p style={subtitleStyle}>
+            Type in the 6-character room code shared by your friend.
+          </p>
 
-        <div style={codeBoxStyle}>
-          <label style={labelStyle}>Room Code</label>
-          <input
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
-              setError('');
+          <div style={codeBoxStyle}>
+            <input
+              value={code}
+              onChange={(e) => {
+                setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
+                setError('');
+              }}
+              placeholder="e.g. ABC123"
+              maxLength={6}
+              onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
+              style={codeInputStyle(!!error)}
+              aria-label="Room code"
+            />
+            {error && <div style={errStyle}>{error}</div>}
+          </div>
+
+          <button
+            onClick={handleJoin}
+            disabled={!isReady}
+            style={{
+              ...joinBtnStyle,
+              background: isReady ? '#22C55E' : '#E2E8F0',
+              color: isReady ? '#FFFFFF' : '#94A3B8',
+              cursor: isReady ? 'pointer' : 'not-allowed',
             }}
-            placeholder="ABC123"
-            maxLength={6}
-            onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
-            style={codeInputStyle(!!error)}
-          />
-          {error && <div style={errStyle}>{error}</div>}
+          >
+            Join Game Room →
+          </button>
         </div>
-
-        <button
-          onClick={handleJoin}
-          disabled={!isReady}
-          style={{
-            ...joinBtnStyle,
-            background: isReady ? '#22C55E' : '#143827',
-            color: isReady ? '#05160E' : '#86EFAC',
-            cursor: isReady ? 'pointer' : 'not-allowed',
-          }}
-        >
-          Join Room
-        </button>
-
-        <button onClick={() => navigate('/home')} style={backBtnStyle}>
-          Back to Home
-        </button>
       </div>
-    </div>
+    </AppLayout>
   );
 };
 
-const pageStyle: React.CSSProperties = {
+// ── Styles (White & Light Green Theme) ───────────────────────────────────────
+const containerStyle: React.CSSProperties = {
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  minHeight: '100vh',
-  padding: 20,
-  background: '#05160E',
+  flexDirection: 'column',
+  gap: 16,
 };
 
 const cardStyle: React.CSSProperties = {
-  padding: '32px 28px',
-  maxWidth: 420,
-  width: '100%',
-  textAlign: 'center',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
   borderRadius: 16,
+  padding: '28px 20px',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  textAlign: 'center',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
 };
 
 const badgeStyle: React.CSSProperties = {
-  width: 52,
-  height: 52,
-  margin: '0 auto 12px',
-  borderRadius: 12,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  width: 56,
+  height: 56,
+  borderRadius: 16,
+  background: '#DCFCE7',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  marginBottom: 14,
 };
 
 const titleStyle: React.CSSProperties = {
-  fontSize: 26,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontSize: 22,
+  fontWeight: 800,
+  color: '#0F291E',
   margin: '0 0 6px',
 };
 
 const subtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
-  fontSize: 14,
-  margin: '0 0 22px',
+  color: '#64748B',
+  fontSize: 13,
   lineHeight: 1.5,
+  maxWidth: 320,
+  margin: '0 0 20px',
 };
 
 const codeBoxStyle: React.CSSProperties = {
-  background: '#081D13',
-  border: '1.5px dashed #1F6B46',
-  borderRadius: 12,
-  padding: '16px',
+  width: '100%',
   marginBottom: 20,
 };
 
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 14,
-  fontWeight: 700,
-  color: '#86EFAC',
-  marginBottom: 8,
-};
-
-const codeInputStyle = (err: boolean) => ({
+const codeInputStyle = (hasError: boolean): React.CSSProperties => ({
   width: '100%',
-  padding: '12px',
-  borderRadius: 10,
-  border: `1.5px solid ${err ? '#4ADE80' : '#1F6B46'}`,
-  background: '#0B2418',
-  fontSize: 26,
-  fontWeight: 700,
-  letterSpacing: 7,
-  textAlign: 'center' as const,
+  height: 52,
+  borderRadius: 12,
+  border: hasError ? '2px solid #EF4444' : '2px solid #CBD5E1',
+  background: '#F8FAF9',
+  fontSize: 20,
+  fontWeight: 800,
+  letterSpacing: 4,
+  textAlign: 'center',
+  color: '#0F291E',
   outline: 'none',
-  boxSizing: 'border-box' as const,
-  color: '#ECFDF5',
+  textTransform: 'uppercase',
+  boxSizing: 'border-box',
 });
 
 const errStyle: React.CSSProperties = {
-  color: '#4ADE80',
+  color: '#DC2626',
   fontSize: 12,
-  fontWeight: 700,
-  marginTop: 8,
+  fontWeight: 600,
+  marginTop: 6,
+  textAlign: 'center',
 };
 
 const joinBtnStyle: React.CSSProperties = {
-  padding: '13px 20px',
-  fontSize: 16,
-  fontWeight: 700,
   width: '100%',
-  borderRadius: 10,
+  height: 48,
+  borderRadius: 12,
   border: 'none',
-  marginBottom: 12,
-};
-
-const backBtnStyle: React.CSSProperties = {
-  background: 'none',
-  border: 'none',
-  color: '#86EFAC',
-  cursor: 'pointer',
-  fontSize: 14,
-  fontWeight: 600,
-  textDecoration: 'underline',
+  fontSize: 15,
+  fontWeight: 700,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+  transition: 'all 0.15s ease',
 };

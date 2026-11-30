@@ -1,7 +1,22 @@
 import axios from 'axios';
 import { GameHistory, GameStats, Room, User } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+const getBaseApiUrl = (): string => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (typeof window !== 'undefined') {
+    const isLocalDev = window.location.hostname === 'localhost' && window.location.port === '5173';
+    // If not local dev server (e.g. Capacitor mobile app or Render production), use the live backend
+    if (!isLocalDev || window.location.protocol === 'capacitor:' || window.location.origin === 'https://localhost') {
+      if (!envUrl || envUrl.includes('localhost') || envUrl.includes('127.0.0.1')) {
+        return 'https://find11-game-1.onrender.com';
+      }
+    }
+  }
+  return (envUrl || 'https://find11-game-1.onrender.com').replace(/\/+$/, '');
+};
+
+export const API_URL = getBaseApiUrl();
+
 export const api = axios.create({
   baseURL: `${API_URL}/api`,
   timeout: 30000,

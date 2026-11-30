@@ -20,9 +20,9 @@ interface DrawingTools {
 }
 
 const COLORS = [
-  '#ECFDF5', '#0E2E1F', '#E11D48', '#F97316', '#EAB308',
-  '#16A34A', '#2563EB', '#7C3AED', '#EC4899', '#0891B2',
-  '#65A30D', '#92400E', '#64748B', '#10B981', '#34D399',
+  '#0F291E', '#16A34A', '#2563EB', '#E11D48', '#F97316',
+  '#EAB308', '#7C3AED', '#EC4899', '#0891B2', '#64748B',
+  '#92400E', '#10B981', '#34D399', '#000000', '#A855F7',
 ];
 
 const BRUSH_SIZES = [3, 7, 13, 22];
@@ -41,7 +41,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
   const isDrawing = useRef(false);
   const currentPoints = useRef<Array<{ x: number; y: number }>>([]);
   const [tools, setTools] = useState<DrawingTools>({
-    color: '#ECFDF5',
+    color: '#0F291E',
     brushSize: 7,
     isEraser: false,
   });
@@ -53,13 +53,13 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
     if (!ctx) return;
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = '#0B2418';
+    ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
     strokes.forEach((stroke) => {
       if (stroke.points.length < 2) return;
       ctx.beginPath();
-      ctx.strokeStyle = stroke.isEraser ? '#0B2418' : stroke.color;
+      ctx.strokeStyle = stroke.isEraser ? '#FFFFFF' : stroke.color;
       ctx.lineWidth = stroke.brushSize;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -96,7 +96,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
 
     const ctx = canvas.getContext('2d')!;
     ctx.beginPath();
-    ctx.strokeStyle = tools.isEraser ? '#0B2418' : tools.color;
+    ctx.strokeStyle = tools.isEraser ? '#FFFFFF' : tools.color;
     ctx.lineWidth = tools.isEraser ? tools.brushSize * 2.5 : tools.brushSize;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -288,23 +288,24 @@ const wrapperStyle: React.CSSProperties = {
 
 const canvasFrameStyle: React.CSSProperties = {
   padding: 10,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1.5px solid #86EFAC',
   borderRadius: 16,
+  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)',
 };
 
 const ringRowStyle: React.CSSProperties = {
   display: 'flex',
   justifyContent: 'space-around',
   padding: '0 24px 8px',
-  borderBottom: '1.5px dashed #1F6B46',
+  borderBottom: '1.5px dashed #DCFCE7',
 };
 
 const ringDotStyle: React.CSSProperties = {
   width: 10,
   height: 10,
   borderRadius: '50%',
-  background: '#103322',
+  background: '#F0FDF4',
   border: '1.5px solid #22C55E',
 };
 
@@ -315,9 +316,10 @@ const toolbarStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   padding: '12px 14px',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
   borderRadius: 14,
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
 };
 
 const swatchesRowStyle: React.CSSProperties = {
@@ -342,14 +344,14 @@ const actionsRowStyle: React.CSSProperties = {
 const dividerStyle: React.CSSProperties = {
   width: 1.5,
   height: 26,
-  background: '#1F6B46',
+  background: '#E2E8F0',
   borderRadius: 2,
 };
 
 const toolBtnStyle = (bg: string, isActive: boolean) => ({
-  background: bg,
-  color: isActive ? '#05160E' : '#ECFDF5',
-  border: '1.5px solid #1F6B46',
+  background: isActive ? '#DCFCE7' : bg === '#103322' ? '#F8FAF9' : bg,
+  color: isActive ? '#15803D' : '#0F291E',
+  border: isActive ? '1.5px solid #22C55E' : '1px solid #CBD5E1',
   borderRadius: 8,
   padding: '6px 10px',
   fontSize: 13,

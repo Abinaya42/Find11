@@ -188,20 +188,20 @@ export const LobbyPage: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     padding: '10px 14px',
-                    background: isMe ? '#14452E' : '#081D13',
-                    borderRadius: 10,
-                    border: '1.5px solid #1F6B46',
+                    background: isMe ? '#F0FDF4' : '#FFFFFF',
+                    borderRadius: 12,
+                    border: isMe ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
                   }}
                 >
                   <div style={playerLeftStyle}>
                     <div
                       style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: 9,
-                        background: avatarBg,
-                        border: '1.5px solid #22C55E',
-                        color: '#ECFDF5',
+                        width: 38,
+                        height: 38,
+                        borderRadius: 10,
+                        background: '#DCFCE7',
+                        border: '1.5px solid #86EFAC',
+                        color: '#15803D',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -250,17 +250,18 @@ export const LobbyPage: React.FC = () => {
               onClick={toggleReady}
               style={{
                 flex: 1,
-                background: isReady ? '#14452E' : '#22C55E',
-                color: isReady ? '#ECFDF5' : '#05160E',
+                background: isReady ? '#F0FDF4' : '#22C55E',
+                color: isReady ? '#15803D' : '#FFFFFF',
                 border: isReady ? '1.5px solid #22C55E' : 'none',
                 padding: '14px 20px',
                 fontSize: 16,
                 fontWeight: 700,
-                borderRadius: 10,
+                borderRadius: 12,
                 cursor: 'pointer',
+                boxShadow: isReady ? 'none' : '0 2px 8px rgba(34, 197, 94, 0.3)',
               }}
             >
-              {isReady ? 'Cancel Ready' : 'Ready'}
+              {isReady ? 'Cancel Ready' : 'Ready Up'}
             </button>
           )}
 
@@ -270,23 +271,24 @@ export const LobbyPage: React.FC = () => {
               disabled={!allReady || starting || players.length < 2}
               style={{
                 flex: 1,
-                background: allReady && players.length >= 2 ? '#22C55E' : '#143827',
-                color: allReady && players.length >= 2 ? '#05160E' : '#86EFAC',
+                background: allReady && players.length >= 2 ? '#22C55E' : '#E2E8F0',
+                color: allReady && players.length >= 2 ? '#FFFFFF' : '#94A3B8',
                 padding: '14px 20px',
                 fontSize: 16,
                 fontWeight: 700,
-                borderRadius: 10,
+                borderRadius: 12,
                 border: 'none',
                 cursor: allReady && players.length >= 2 ? 'pointer' : 'not-allowed',
+                boxShadow: allReady && players.length >= 2 ? '0 2px 8px rgba(34, 197, 94, 0.3)' : 'none',
               }}
             >
               {starting
-                ? 'Starting Game...'
+                ? 'Starting Match...'
                 : players.length < 2
-                ? 'Waiting for More Players...'
+                ? 'Waiting for Players (Min 2)...'
                 : !allReady
                 ? 'Waiting for Players to Ready...'
-                : 'Start Game'}
+                : 'Start Game Match →'}
             </button>
           )}
         </div>
@@ -297,23 +299,24 @@ export const LobbyPage: React.FC = () => {
 
 const pageStyle: React.CSSProperties = {
   minHeight: '100vh',
-  padding: '28px 18px',
-  background: '#05160E',
+  padding: '24px 16px',
+  background: '#F8FAF9',
 };
 
 const containerStyle: React.CSSProperties = {
-  maxWidth: 680,
+  maxWidth: 500,
   margin: '0 auto',
   display: 'flex',
   flexDirection: 'column',
-  gap: 20,
+  gap: 16,
 };
 
 const bannerCardStyle: React.CSSProperties = {
-  padding: 24,
-  background: '#0B2418',
-  border: '2px solid #22C55E',
+  padding: '20px 18px',
+  background: '#FFFFFF',
+  border: '1.5px solid #86EFAC',
   borderRadius: 16,
+  boxShadow: '0 4px 16px rgba(34, 197, 94, 0.08)',
 };
 
 const bannerTopStyle: React.CSSProperties = {
@@ -325,16 +328,18 @@ const bannerTopStyle: React.CSSProperties = {
 };
 
 const passLabelStyle: React.CSSProperties = {
-  fontSize: 13,
+  fontSize: 12,
   fontWeight: 700,
-  color: '#86EFAC',
+  color: '#15803D',
+  textTransform: 'uppercase',
+  letterSpacing: 0.5,
 };
 
 const lobbyTitleStyle: React.CSSProperties = {
-  fontSize: 26,
-  fontWeight: 700,
-  color: '#ECFDF5',
-  margin: '2px 0 12px',
+  fontSize: 22,
+  fontWeight: 800,
+  color: '#0F291E',
+  margin: '2px 0 10px',
 };
 
 const codeRowStyle: React.CSSProperties = {
@@ -345,23 +350,23 @@ const codeRowStyle: React.CSSProperties = {
 };
 
 const codeTicketStyle: React.CSSProperties = {
-  fontSize: 20,
-  fontWeight: 700,
-  letterSpacing: 4,
-  background: '#081D13',
-  color: '#4ADE80',
-  border: '1.5px solid #22C55E',
+  fontSize: 18,
+  fontWeight: 800,
+  letterSpacing: 3,
+  background: '#F0FDF4',
+  color: '#15803D',
+  border: '1.5px solid #BBF7D0',
   padding: '6px 14px',
   borderRadius: 10,
 };
 
 const copyBtnStyle: React.CSSProperties = {
-  background: '#103322',
-  color: '#ECFDF5',
-  border: '1.5px solid #1F6B46',
+  background: '#F8FAF9',
+  color: '#0F291E',
+  border: '1px solid #CBD5E1',
   borderRadius: 10,
-  padding: '8px 14px',
-  fontSize: 14,
+  padding: '8px 12px',
+  fontSize: 13,
   fontWeight: 700,
   display: 'inline-flex',
   alignItems: 'center',
@@ -370,41 +375,42 @@ const copyBtnStyle: React.CSSProperties = {
 };
 
 const leaveBtnStyle: React.CSSProperties = {
-  background: '#103322',
-  color: '#ECFDF5',
-  border: '1.5px solid #1F6B46',
+  background: '#FEE2E2',
+  color: '#B91C1C',
+  border: '1px solid #FCA5A5',
   borderRadius: 10,
   padding: '8px 14px',
-  fontSize: 14,
+  fontSize: 13,
   fontWeight: 700,
   cursor: 'pointer',
 };
 
 const bannerFooterStyle: React.CSSProperties = {
-  marginTop: 16,
+  marginTop: 14,
   paddingTop: 12,
-  borderTop: '1.5px dashed #1F6B46',
+  borderTop: '1px dashed #E2E8F0',
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  fontSize: 14,
+  fontSize: 13,
   fontWeight: 700,
-  color: '#86EFAC',
+  color: '#15803D',
   flexWrap: 'wrap',
   gap: 8,
 };
 
 const playersCardStyle: React.CSSProperties = {
-  padding: 22,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  padding: '18px',
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
   borderRadius: 16,
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
 };
 
 const playersHeadingStyle: React.CSSProperties = {
-  fontSize: 18,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontSize: 16,
+  fontWeight: 800,
+  color: '#0F291E',
   margin: '0 0 14px',
 };
 
@@ -422,8 +428,8 @@ const playerLeftStyle: React.CSSProperties = {
 
 const playerNameRowStyle: React.CSSProperties = {
   fontWeight: 700,
-  color: '#ECFDF5',
-  fontSize: 15,
+  color: '#0F291E',
+  fontSize: 14,
   display: 'flex',
   alignItems: 'center',
   gap: 6,
@@ -431,16 +437,16 @@ const playerNameRowStyle: React.CSSProperties = {
 
 const youBadgeStyle: React.CSSProperties = {
   fontSize: 11,
-  background: '#103322',
-  color: '#4ADE80',
-  border: '1px solid #22C55E',
+  background: '#DCFCE7',
+  color: '#15803D',
+  border: '1px solid #86EFAC',
   borderRadius: 6,
   padding: '1px 6px',
 };
 
 const hostLabelStyle: React.CSSProperties = {
   fontSize: 12,
-  color: '#4ADE80',
+  color: '#15803D',
   fontWeight: 700,
   display: 'flex',
   alignItems: 'center',
@@ -450,13 +456,13 @@ const hostLabelStyle: React.CSSProperties = {
 
 const statusPillStyle = (bg: string, color: string) => ({
   display: 'inline-block',
-  background: bg,
-  border: '1px solid #22C55E',
+  background: bg === '#22C55E' ? '#DCFCE7' : '#F1F5F9',
+  border: bg === '#22C55E' ? '1px solid #86EFAC' : '1px solid #CBD5E1',
   borderRadius: 8,
   padding: '3px 10px',
   fontSize: 12,
   fontWeight: 700,
-  color,
+  color: bg === '#22C55E' ? '#15803D' : '#64748B',
 });
 
 const bottomActionsStyle: React.CSSProperties = {

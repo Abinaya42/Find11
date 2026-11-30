@@ -1,7 +1,6 @@
 import { io, Socket } from 'socket.io-client';
 import { StrokeData } from '../types';
-
-const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
+import { API_URL } from './api';
 
 class SocketService {
   private socket: Socket | null = null;

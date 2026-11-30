@@ -105,6 +105,9 @@ export const useAuthStore = create<AuthState>()(
 
 function getAuthErrorMessage(err: any): string {
   const code = err?.code;
+  if (err?.message === 'Network Error' || code === 'auth/network-request-failed' || err?.code === 'ERR_NETWORK') {
+    return 'Unable to reach the game server. Please check your internet connection.';
+  }
   switch (code) {
     case 'auth/email-already-in-use':
       return 'This email is already registered. Please log in.';
@@ -118,8 +121,6 @@ function getAuthErrorMessage(err: any): string {
       return 'Incorrect password. Please try again.';
     case 'auth/too-many-requests':
       return 'Too many failed attempts. Please try again later.';
-    case 'auth/network-request-failed':
-      return 'Network error. Check your connection.';
     case 'auth/invalid-credential':
       return 'Invalid email or password.';
     default:

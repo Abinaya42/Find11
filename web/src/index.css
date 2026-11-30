@@ -7,17 +7,18 @@
 }
 
 :root {
-  --bg-page: #05160E;
-  --bg-dot: #123B27;
-  --bg-card: #0B2418;
-  --bg-elevated: #0F3020;
-  --bg-hover: #14452E;
-  --text-primary: #ECFDF5;
-  --text-muted: #86EFAC;
-  --border-dark: #020A06;
-  --border-forest: #1F6B46;
+  --bg-page: #F8FAF9;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #F0FDF4;
+  --bg-hover: #DCFCE7;
+  --text-primary: #0F291E;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border-subtle: #E2E8F0;
+  --border-green: #BBF7D0;
+  --border-forest: #86EFAC;
   --accent-green: #22C55E;
-  --accent-bright: #4ADE80;
+  --accent-dark: #15803D;
   --accent-emerald: #10B981;
 }
 
@@ -26,8 +27,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--bg-page);
-  background-image: radial-gradient(var(--bg-dot) 1.35px, transparent 1.35px);
-  background-size: 20px 20px;
   color: var(--text-primary);
   min-height: 100vh;
 }
@@ -38,6 +37,7 @@ h3,
 .font-display {
   font-family: 'Fredoka', cursive, sans-serif;
   letter-spacing: 0.01em;
+  color: var(--text-primary);
 }
 
 .font-hand {
@@ -47,32 +47,32 @@ h3,
 .sketch-card {
   background: var(--bg-card);
   color: var(--text-primary);
-  border: 2px solid var(--border-forest);
+  border: 1.5px solid var(--border-green);
   border-radius: 16px;
-  box-shadow: 4px 4px 0px var(--border-dark);
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .sketch-btn {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  border: 2px solid var(--border-forest);
-  border-radius: 10px;
-  box-shadow: 2px 2px 0px var(--border-dark);
+  background: var(--accent-green);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(34, 197, 94, 0.25);
   font-family: 'Fredoka', sans-serif;
   font-weight: 600;
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+  transition: transform 0.1s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   cursor: pointer;
 }
 
 .sketch-btn:hover:not(:disabled) {
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0px var(--border-dark);
-  background: var(--bg-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
+  background: #16A34A;
 }
 
 .sketch-btn:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0px var(--border-dark);
+  transform: translateY(0);
+  box-shadow: 0 1px 4px rgba(34, 197, 94, 0.2);
 }
 
 @keyframes spin {
@@ -108,15 +108,15 @@ input:focus-visible {
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
+  width: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #071D13;
+  background: #F1F5F9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1B5E3E;
+  background: #CBD5E1;
   border-radius: 999px;
 }
 

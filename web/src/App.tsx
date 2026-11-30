@@ -68,12 +68,13 @@ export const App: React.FC = () => {
         toastOptions={{
           duration: 3000,
           style: {
-            background: '#0B2418',
-            color: '#ECFDF5',
+            background: '#FFFFFF',
+            color: '#0F291E',
             border: '1.5px solid #22C55E',
-            borderRadius: '10px',
+            borderRadius: '12px',
             fontSize: '14px',
             fontWeight: 600,
+            boxShadow: '0 4px 14px rgba(34, 197, 94, 0.15)',
           },
         }}
       />

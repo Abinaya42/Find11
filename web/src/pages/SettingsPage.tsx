@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { updateProfile } from '../services/api';
-import { FeedbackModal } from '../components/FeedbackModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { AppLayout } from '../components/AppLayout';
 import toast from 'react-hot-toast';
 
 export const SettingsPage: React.FC = () => {
@@ -12,7 +12,6 @@ export const SettingsPage: React.FC = () => {
   const { isInstallable, isInstalled, installApp } = usePWAInstall();
   const [username, setUsername] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
-  const [showFeedback, setShowFeedback] = useState(false);
 
   const handleInstallClick = async () => {
     if (isInstalled) {
@@ -47,246 +46,199 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div style={pageStyle}>
-      <header style={headerStyle}>
-        <button onClick={() => navigate('/home')} style={backBtnStyle}>
-          Back
-        </button>
-        <h1 style={headerTitleStyle}>Settings</h1>
-        <div style={{ width: 64 }} />
-      </header>
-
-      <main style={mainStyle}>
+    <AppLayout title="Settings" showBack>
+      <div style={containerStyle}>
+        {/* Display Name Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
-            </svg>
-            <h3 style={cardTitleStyle}>Display Name</h3>
+            <div style={iconBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                <circle cx="12" cy="7" r="4"></circle>
+              </svg>
+            </div>
+            <div>
+              <h2 style={cardTitleStyle}>Player Profile Name</h2>
+              <p style={cardSubtitleStyle}>Your in-game identity in multiplayer rooms</p>
+            </div>
           </div>
 
-          <input
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Your username"
-            maxLength={20}
-            style={inputStyle}
-          />
-
-          <button
-            onClick={saveUsername}
-            disabled={saving}
-            style={{
-              ...saveBtnStyle,
-              background: saving ? '#143827' : '#22C55E',
-              color: saving ? '#86EFAC' : '#05160E',
-              cursor: saving ? 'not-allowed' : 'pointer',
-            }}
-          >
-            {saving ? 'Saving...' : 'Save Name'}
-          </button>
-        </div>
-
-        <div style={cardStyle}>
-          <h3 style={accountTitleStyle}>Install Mobile App</h3>
-          <p style={accountTextStyle}>
-            Add Find 11 to your home screen, or download the native Android APK file directly to install on your phone.
-          </p>
-
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+          <div style={rowStyle}>
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              placeholder="Your username"
+              maxLength={20}
+              style={inputStyle}
+            />
             <button
-              onClick={handleInstallClick}
-              style={feedbackBtnStyle}
+              onClick={saveUsername}
+              disabled={saving}
+              style={{
+                ...saveBtnStyle,
+                background: saving ? '#86EFAC' : '#22C55E',
+                cursor: saving ? 'not-allowed' : 'pointer',
+              }}
             >
-              <span>📲 {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install PWA' : 'Add to Home Screen'}</span>
+              {saving ? 'Saving...' : 'Save'}
             </button>
-            <a
-              href="/find11.apk"
-              download="find11.apk"
-              style={downloadApkBtnStyle}
-            >
-              <span>🤖 Download Android APK (.apk)</span>
-            </a>
           </div>
         </div>
 
+        {/* PWA Mobile App Section */}
         <div style={cardStyle}>
-          <h3 style={accountTitleStyle}>Feedback & Suggestions</h3>
-          <p style={accountTextStyle}>
-            Have an idea for a new feature or found a bug? Let us know directly.
-          </p>
+          <div style={cardHeaderStyle}>
+            <div style={iconBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </div>
+            <div>
+              <h2 style={cardTitleStyle}>Mobile Application</h2>
+              <p style={cardSubtitleStyle}>Install Find 11 to your mobile home screen</p>
+            </div>
+          </div>
 
-          <button
-            onClick={() => setShowFeedback(true)}
-            style={feedbackBtnStyle}
-          >
-            <span>💬 Send Feedback</span>
+          <button onClick={handleInstallClick} style={secondaryBtnStyle}>
+            {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install Mobile App' : 'Add to Home Screen'}
           </button>
         </div>
 
+        {/* Account & Sign Out Section */}
         <div style={cardStyle}>
-          <h3 style={accountTitleStyle}>Account</h3>
-          <p style={accountTextStyle}>
-            Signed in as <strong style={{ color: '#ECFDF5' }}>{user?.email}</strong>
-          </p>
+          <div style={cardHeaderStyle}>
+            <div style={iconBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <div>
+              <h2 style={cardTitleStyle}>Account</h2>
+              <p style={cardSubtitleStyle}>
+                Signed in as <strong style={{ color: '#0F291E' }}>{user?.email}</strong>
+              </p>
+            </div>
+          </div>
 
           <button
             onClick={() => logout().then(() => navigate('/login'))}
             style={logoutBtnStyle}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
-            <span>Sign Out</span>
+            Sign Out of Find 11
           </button>
         </div>
-      </main>
-
-      <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} />
-    </div>
+      </div>
+    </AppLayout>
   );
 };
 
-const pageStyle: React.CSSProperties = {
-  minHeight: '100vh',
-  paddingBottom: 48,
-  background: '#05160E',
-};
-
-const headerStyle: React.CSSProperties = {
-  background: '#0B2418',
-  borderBottom: '2px solid #1F6B46',
-  padding: '14px 24px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-};
-
-const backBtnStyle: React.CSSProperties = {
-  background: '#22C55E',
-  color: '#05160E',
-  padding: '8px 14px',
-  fontSize: 14,
-  fontWeight: 700,
-  borderRadius: 8,
-  border: 'none',
-  cursor: 'pointer',
-};
-
-const headerTitleStyle: React.CSSProperties = {
-  fontSize: 21,
-  fontWeight: 700,
-  color: '#ECFDF5',
-  margin: 0,
-};
-
-const mainStyle: React.CSSProperties = {
-  maxWidth: 520,
-  margin: '32px auto',
-  padding: '0 18px',
+// ── Styles (White & Light Green Theme) ───────────────────────────────────────
+const containerStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
-  gap: 20,
+  gap: 16,
 };
 
 const cardStyle: React.CSSProperties = {
-  padding: 24,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
   borderRadius: 16,
+  padding: '20px 18px',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 16,
 };
 
 const cardHeaderStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  marginBottom: 14,
+  gap: 12,
+};
+
+const iconBadgeStyle: React.CSSProperties = {
+  width: 36,
+  height: 36,
+  borderRadius: 10,
+  background: '#F0FDF4',
+  border: '1px solid #DCFCE7',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
 };
 
 const cardTitleStyle: React.CSSProperties = {
-  fontSize: 17,
-  fontWeight: 700,
-  color: '#ECFDF5',
-  margin: 0,
+  fontSize: 16,
+  fontWeight: 800,
+  color: '#0F291E',
+  lineHeight: 1.2,
+};
+
+const cardSubtitleStyle: React.CSSProperties = {
+  fontSize: 13,
+  color: '#64748B',
+  marginTop: 2,
+};
+
+const rowStyle: React.CSSProperties = {
+  display: 'flex',
+  gap: 10,
 };
 
 const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '11px 14px',
+  flex: 1,
+  height: 44,
   borderRadius: 10,
-  border: '1.5px solid #1F6B46',
-  background: '#081D13',
-  fontSize: 15,
+  border: '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
+  padding: '0 14px',
+  fontSize: 14,
   fontWeight: 600,
-  color: '#ECFDF5',
+  color: '#0F291E',
   outline: 'none',
-  boxSizing: 'border-box',
-  marginBottom: 14,
 };
 
 const saveBtnStyle: React.CSSProperties = {
-  padding: '11px 20px',
-  fontSize: 15,
-  fontWeight: 700,
+  padding: '0 20px',
+  height: 44,
   borderRadius: 10,
   border: 'none',
-};
-
-const accountTitleStyle: React.CSSProperties = {
-  fontSize: 17,
-  fontWeight: 700,
-  color: '#ECFDF5',
-  margin: '0 0 8px',
-};
-
-const accountTextStyle: React.CSSProperties = {
-  color: '#86EFAC',
   fontSize: 14,
-  margin: '0 0 16px',
+  fontWeight: 700,
+  color: '#FFFFFF',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+};
+
+const secondaryBtnStyle: React.CSSProperties = {
+  width: '100%',
+  height: 44,
+  borderRadius: 10,
+  background: '#F0FDF4',
+  border: '1.5px solid #22C55E',
+  color: '#15803D',
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
 };
 
 const logoutBtnStyle: React.CSSProperties = {
-  background: '#103322',
-  color: '#ECFDF5',
-  border: '1.5px solid #22C55E',
+  width: '100%',
+  height: 44,
   borderRadius: 10,
-  padding: '10px 18px',
+  background: '#FEE2E2',
+  border: '1px solid #FCA5A5',
+  color: '#B91C1C',
   fontSize: 14,
   fontWeight: 700,
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 8,
   cursor: 'pointer',
-};
-
-const feedbackBtnStyle: React.CSSProperties = {
-  background: '#14452E',
-  color: '#4ADE80',
-  border: '1.5px solid #22C55E',
-  borderRadius: 10,
-  padding: '10px 18px',
-  fontSize: 14,
-  fontWeight: 700,
-  display: 'inline-flex',
+  display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  cursor: 'pointer',
-};
-
-const downloadApkBtnStyle: React.CSSProperties = {
-  background: '#22C55E',
-  color: '#05160E',
-  border: 'none',
-  borderRadius: 10,
-  padding: '10px 18px',
-  fontSize: 14,
-  fontWeight: 700,
-  display: 'inline-flex',
-  alignItems: 'center',
-  gap: 8,
-  textDecoration: 'none',
-  cursor: 'pointer',
-  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+  justifyContent: 'center',
 };

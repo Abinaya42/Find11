@@ -46,9 +46,9 @@ const NotificationItem: React.FC<ItemProps> = ({ notification, onDismiss }) => {
   const isLive = notification.type === 'live';
 
   const borderColor = isAlert ? '#EF4444' : '#22C55E';
-  const accentColor = isAlert ? '#F87171' : '#4ADE80';
-  const badgeBg = isAlert ? '#451010' : '#14452E';
-  const badgeBorder = isAlert ? '#EF4444' : '#22C55E';
+  const accentColor = isAlert ? '#DC2626' : '#15803D';
+  const badgeBg = isAlert ? '#FEE2E2' : '#DCFCE7';
+  const badgeBorder = isAlert ? '#FCA5A5' : '#86EFAC';
 
   const defaultBadge = isAlert ? '⚠️ ALERT' : isLive ? '🟢 LIVE SYNC' : '✨ UPDATE';
   const badgeText = notification.badge || defaultBadge;
@@ -133,18 +133,17 @@ const cardStyle: React.CSSProperties = {
   pointerEvents: 'auto',
   width: '100%',
   maxWidth: 480,
-  background: '#0B2418',
+  background: '#FFFFFF',
   border: '1.5px solid #22C55E',
   borderRadius: 14,
   padding: '12px 16px',
-  boxShadow: '0 10px 30px rgba(0, 0, 0, 0.65), 0 0 15px rgba(34, 197, 94, 0.2)',
+  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(34, 197, 94, 0.15)',
   display: 'flex',
   flexDirection: 'column',
   gap: 8,
   animation: 'slideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
   position: 'relative',
   overflow: 'hidden',
-  backdropFilter: 'blur(8px)',
 };
 
 const topRowStyle: React.CSSProperties = {
@@ -175,15 +174,14 @@ const badgeStyle: React.CSSProperties = {
 
 const timeStyle: React.CSSProperties = {
   fontSize: 11,
-  color: '#86EFAC',
-  opacity: 0.85,
+  color: '#64748B',
   fontWeight: 600,
 };
 
 const closeButtonStyle: React.CSSProperties = {
   background: 'transparent',
   border: 'none',
-  color: '#86EFAC',
+  color: '#64748B',
   cursor: 'pointer',
   padding: 4,
   fontSize: 14,
@@ -210,13 +208,13 @@ const iconBoxStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 800,
-  color: '#ECFDF5',
+  color: '#0F291E',
   letterSpacing: 0.2,
 };
 
 const messageStyle: React.CSSProperties = {
   fontSize: 13,
-  color: '#86EFAC',
+  color: '#475569',
   marginTop: 2,
   lineHeight: 1.45,
   wordBreak: 'break-word',
@@ -228,7 +226,7 @@ const progressBarContainerStyle: React.CSSProperties = {
   left: 0,
   right: 0,
   height: 3,
-  background: 'rgba(255, 255, 255, 0.08)',
+  background: '#F1F5F9',
   overflow: 'hidden',
 };
 

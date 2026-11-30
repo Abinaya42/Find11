@@ -123,41 +123,42 @@ const pageStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   minHeight: '100vh',
-  padding: 20,
-  background: '#05160E',
+  padding: 16,
+  backgroundColor: '#F8FAF9',
 };
 
 const cardStyle: React.CSSProperties = {
-  padding: '32px 28px',
+  padding: '28px 24px',
   maxWidth: 420,
   width: '100%',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 16,
+  backgroundColor: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 20,
+  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
 };
 
 const badgeStyle: React.CSSProperties = {
-  width: 52,
-  height: 52,
+  width: 56,
+  height: 56,
   margin: '0 auto 12px',
-  borderRadius: 12,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  borderRadius: 14,
+  background: '#F0FDF4',
+  border: '1.5px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
 };
 
 const titleStyle: React.CSSProperties = {
-  fontSize: 25,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontSize: 22,
+  fontWeight: 800,
+  color: '#0F291E',
   margin: '0 0 6px',
 };
 
 const subtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
-  fontSize: 14,
+  color: '#64748B',
+  fontSize: 13,
   lineHeight: 1.5,
   margin: 0,
 };
@@ -172,7 +173,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#0F291E',
   marginBottom: 6,
 };
 
@@ -180,16 +181,16 @@ const inputStyle = (err: boolean) => ({
   width: '100%',
   padding: '11px 14px',
   borderRadius: 10,
-  border: `1.5px solid ${err ? '#4ADE80' : '#1F6B46'}`,
-  background: '#081D13',
-  fontSize: 15,
-  color: '#ECFDF5',
+  border: `1.5px solid ${err ? '#EF4444' : '#CBD5E1'}`,
+  background: '#F8FAF9',
+  fontSize: 14,
+  color: '#0F291E',
   outline: 'none',
   boxSizing: 'border-box' as const,
 });
 
 const errStyle: React.CSSProperties = {
-  color: '#86EFAC',
+  color: '#DC2626',
   fontSize: 12,
   fontWeight: 600,
   marginTop: 4,
@@ -197,11 +198,11 @@ const errStyle: React.CSSProperties = {
 };
 
 const errorBoxStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#FEE2E2',
+  border: '1px solid #FCA5A5',
   borderRadius: 10,
   padding: '10px 14px',
-  color: '#ECFDF5',
+  color: '#B91C1C',
   fontSize: 13,
   fontWeight: 600,
 };
@@ -209,25 +210,26 @@ const errorBoxStyle: React.CSSProperties = {
 const primaryBtnStyle: React.CSSProperties = {
   marginTop: 8,
   background: '#22C55E',
-  color: '#05160E',
+  color: '#FFFFFF',
   padding: '13px 20px',
   fontSize: 15,
   fontWeight: 700,
   width: '100%',
-  borderRadius: 10,
+  borderRadius: 12,
   border: 'none',
   cursor: 'pointer',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
 };
 
 const footerLinkWrapStyle: React.CSSProperties = {
   textAlign: 'center',
-  marginTop: 20,
-  color: '#86EFAC',
-  fontSize: 14,
+  marginTop: 18,
+  color: '#64748B',
+  fontSize: 13,
 };
 
 const footerLinkStyle: React.CSSProperties = {
-  color: '#4ADE80',
+  color: '#15803D',
   fontWeight: 700,
-  textDecoration: 'underline',
+  textDecoration: 'none',
 };

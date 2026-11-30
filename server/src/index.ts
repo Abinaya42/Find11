@@ -73,8 +73,12 @@ const allowedOrigins: Array<string> = [
 const isOriginAllowed = (origin?: string): boolean => {
   if (!origin) return true;
   if (allowedOrigins.includes(origin)) return true;
+  if (origin === 'https://localhost' || origin === 'http://localhost') return true;
   if (origin.startsWith('http://localhost:')) return true;
+  if (origin.startsWith('https://localhost:')) return true;
   if (origin.startsWith('http://127.0.0.1:')) return true;
+  if (origin.startsWith('https://127.0.0.1:')) return true;
+  if (origin.startsWith('capacitor://') || origin.startsWith('ionic://')) return true;
   if (origin.startsWith('http://192.168.')) return true;
   if (origin.startsWith('http://10.')) return true;
   if (origin.endsWith('.onrender.com')) return true;

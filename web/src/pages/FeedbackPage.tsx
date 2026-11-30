@@ -1,24 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { submitFeedback } from '../services/api';
+import { AppLayout } from '../components/AppLayout';
 
 const CATEGORIES = [
-  '🎨 Game Experience',
-  '🐛 Bug Report',
-  '💡 Feature Request',
-  '✨ UI / Design',
-  '💬 General Feedback',
+  'Game Experience',
+  'Bug Report',
+  'Feature Request',
+  'UI/UX Design',
+  'General Feedback',
 ];
 
 export const FeedbackPage: React.FC = () => {
-  const navigate = useNavigate();
   const { user } = useAuthStore();
   const [name, setName] = useState(user?.username || '');
   const [email, setEmail] = useState(user?.email || '');
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [rating, setRating] = useState<number>(5);
-  const [hoverRating, setHoverRating] = useState<number | null>(null);
+  const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -37,7 +34,7 @@ export const FeedbackPage: React.FC = () => {
     }
 
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please provide a valid email address, or leave it blank.');
+      setError('Please enter a valid email address.');
       return;
     }
 
@@ -49,82 +46,65 @@ export const FeedbackPage: React.FC = () => {
         name: name.trim() || user?.username || 'Player',
         email: email.trim() || user?.email || undefined,
         category,
-        rating,
         message: message.trim(),
       });
       setSubmitted(true);
     } catch (err: any) {
-      const errMsg = err.response?.data?.error || err.message || 'Failed to send feedback. Please try again.';
+      const errMsg =
+        err?.response?.data?.error ||
+        err?.message ||
+        'Unable to send feedback. Please check your connection and try again.';
       setError(errMsg);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div style={pageStyle}>
-      <header style={headerStyle}>
-        <button onClick={() => navigate(-1)} style={backBtnStyle} aria-label="Go Back">
-          ← Back
-        </button>
-        <span style={headerTitleStyle}>Feedback & Suggestions</span>
-        <div style={{ width: 68 }} />
-      </header>
+  const resetForm = () => {
+    setMessage('');
+    setSubmitted(false);
+    setError(null);
+  };
 
-      <main style={mainStyle}>
+  return (
+    <AppLayout title="Feedback">
+      <div style={containerStyle}>
+        {/* Main Feedback Card */}
         <div style={cardStyle}>
           {submitted ? (
-            <div style={successBoxStyle}>
-              <div style={successIconStyle}>🎉</div>
-              <h2 style={successTitleStyle}>Thank You for Your Feedback!</h2>
-              <p style={successDescStyle}>
-                Your message has been sent directly to <strong>abinayamurugan5275@gmail.com</strong>. We review every submission to make Find 11 more exciting and fun for everyone.
-              </p>
-              <div style={{ display: 'flex', gap: 12, marginTop: 12 }}>
-                <button
-                  onClick={() => {
-                    setMessage('');
-                    setSubmitted(false);
-                  }}
-                  style={secondaryBtnStyle}
-                >
-                  Send Another
-                </button>
-                <button onClick={() => navigate('/home')} style={doneBtnStyle}>
-                  Return to Dashboard
-                </button>
+            <div style={successContainerStyle}>
+              <div style={successIconBadgeStyle}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
               </div>
+              <h2 style={successTitleStyle}>Feedback Submitted</h2>
+              <p style={successMessageStyle}>
+                Thank you for helping us improve Find 11. Your feedback regarding{' '}
+                <strong>{category}</strong> has been received.
+              </p>
+              <button onClick={resetForm} style={sendAnotherBtnStyle}>
+                Send Another Response
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={formStyle}>
-              <div style={introWrapStyle}>
-                <span style={{ fontSize: 32 }}>💌</span>
-                <div>
-                  <h1 style={titleStyle}>We'd Love to Hear From You</h1>
-                  <p style={subtitleStyle}>
-                    Have a feature suggestion, discovered a bug, or want to share your experience?
-                  </p>
-                </div>
-              </div>
-
-              {error && <div style={errorBannerStyle}>{error}</div>}
-
-              {/* Category */}
+              {/* Category Selection Section */}
               <div>
-                <label style={labelStyle}>Category</label>
+                <label style={labelStyle}>Select Feedback Category</label>
                 <div style={categoryGridStyle}>
                   {CATEGORIES.map((cat) => {
                     const isSelected = category === cat;
                     return (
                       <button
-                        type="button"
                         key={cat}
+                        type="button"
                         onClick={() => setCategory(cat)}
                         style={{
-                          ...categoryChipStyle,
-                          background: isSelected ? '#14452E' : '#081D13',
-                          borderColor: isSelected ? '#22C55E' : '#1F6B46',
-                          color: isSelected ? '#ECFDF5' : '#86EFAC',
+                          ...categoryBtnStyle,
+                          background: isSelected ? '#DCFCE7' : '#FFFFFF',
+                          borderColor: isSelected ? '#22C55E' : '#E2E8F0',
+                          color: isSelected ? '#15803D' : '#475569',
                           fontWeight: isSelected ? 700 : 500,
                         }}
                       >
@@ -135,192 +115,98 @@ export const FeedbackPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Rating */}
-              <div>
-                <label style={labelStyle}>Rate Your Experience</label>
-                <div style={starsContainerStyle}>
-                  {[1, 2, 3, 4, 5].map((star) => {
-                    const filled = (hoverRating ?? rating) >= star;
-                    return (
-                      <button
-                        type="button"
-                        key={star}
-                        onClick={() => setRating(star)}
-                        onMouseEnter={() => setHoverRating(star)}
-                        onMouseLeave={() => setHoverRating(null)}
-                        style={starButtonStyle}
-                        aria-label={`${star} star`}
-                      >
-                        <span style={{ color: filled ? '#FACC15' : '#1F6B46', fontSize: 30, transition: 'color 0.15s ease' }}>
-                          ★
-                        </span>
-                      </button>
-                    );
-                  })}
-                  <span style={ratingTextStyle}>
-                    {rating === 5 ? 'Loved it! 🌟' : rating === 4 ? 'Good 🙂' : rating === 3 ? 'Okay 😐' : rating === 2 ? 'Needs work 😕' : 'Poor 😞'}
-                  </span>
-                </div>
+              {/* Selected Category Notice */}
+              <div style={selectedNoticeStyle}>
+                <span style={noticeLabelStyle}>Active Category:</span>
+                <span style={noticeValueStyle}>{category}</span>
               </div>
 
-              {/* Name & Email */}
-              <div style={rowStyle}>
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <label style={labelStyle}>Your Name</label>
+              {/* Message Input */}
+              <div>
+                <label style={labelStyle}>Feedback Message</label>
+                <textarea
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share your thoughts, suggestions, or report any issue..."
+                  rows={5}
+                  style={textareaStyle}
+                  required
+                />
+              </div>
+
+              {/* Optional Contact Details */}
+              <div style={twoColRowStyle}>
+                <div style={{ flex: 1 }}>
+                  <label style={labelSubtleStyle}>Name (Optional)</label>
                   <input
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. Maya"
-                    maxLength={50}
+                    placeholder="Your name"
                     style={inputStyle}
-                    disabled={loading}
                   />
                 </div>
-
-                <div style={{ flex: 1, minWidth: 200 }}>
-                  <label style={labelStyle}>Email (for reply / updates)</label>
+                <div style={{ flex: 1 }}>
+                  <label style={labelSubtleStyle}>Email (Optional)</label>
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. you@example.com"
-                    maxLength={100}
+                    placeholder="email@example.com"
                     style={inputStyle}
-                    disabled={loading}
                   />
                 </div>
               </div>
 
-              {/* Message */}
-              <div>
-                <div style={messageLabelWrapStyle}>
-                  <label style={labelStyle}>Feedback Details <span style={{ color: '#F87171' }}>*</span></label>
-                  <span style={counterStyle}>{message.length} / 2000</span>
-                </div>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value.slice(0, 2000))}
-                  placeholder="Tell us what's working well, what needs improvement, or report any issues you've seen..."
-                  rows={6}
-                  required
-                  style={textareaStyle}
-                  disabled={loading}
-                />
-              </div>
+              {error && <div style={errorBoxStyle}>{error}</div>}
 
-              <div style={footerStyle}>
-                <button
-                  type="button"
-                  onClick={() => navigate(-1)}
-                  disabled={loading}
-                  style={cancelBtnStyle}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading || !message.trim()}
-                  style={{
-                    ...submitBtnStyle,
-                    opacity: loading || !message.trim() ? 0.6 : 1,
-                    cursor: loading || !message.trim() ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  {loading ? 'Submitting...' : 'Submit Feedback 🚀'}
-                </button>
-              </div>
+              {/* Submit Button */}
+              <button type="submit" disabled={loading} style={submitBtnStyle}>
+                {loading ? 'Submitting Feedback...' : 'Submit Feedback'}
+              </button>
             </form>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+    </AppLayout>
   );
 };
 
-// ── Styles ──────────────────────────────────────────────────────────────────
-const pageStyle: React.CSSProperties = {
-  minHeight: '100vh',
-  paddingBottom: 48,
-  background: '#05160E',
-};
-
-const headerStyle: React.CSSProperties = {
-  background: '#0B2418',
-  borderBottom: '2px solid #1F6B46',
-  padding: '14px 24px',
+// ── Styles (White & Light Green Theme) ───────────────────────────────────────
+const containerStyle: React.CSSProperties = {
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-};
-
-const backBtnStyle: React.CSSProperties = {
-  background: '#103322',
-  color: '#86EFAC',
-  border: '1.5px solid #1F6B46',
-  borderRadius: 9,
-  padding: '8px 14px',
-  fontSize: 14,
-  fontWeight: 700,
-  cursor: 'pointer',
-};
-
-const headerTitleStyle: React.CSSProperties = {
-  fontSize: 18,
-  fontWeight: 700,
-  color: '#ECFDF5',
-};
-
-const mainStyle: React.CSSProperties = {
-  maxWidth: 640,
-  margin: '0 auto',
-  padding: '32px 18px',
+  flexDirection: 'column',
+  gap: 16,
 };
 
 const cardStyle: React.CSSProperties = {
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 18,
-  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-  overflow: 'hidden',
-};
-
-const introWrapStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 14,
-  paddingBottom: 16,
-  borderBottom: '1px solid #1F6B46',
-};
-
-const titleStyle: React.CSSProperties = {
-  margin: 0,
-  fontSize: 22,
-  fontWeight: 800,
-  color: '#ECFDF5',
-};
-
-const subtitleStyle: React.CSSProperties = {
-  margin: '4px 0 0',
-  fontSize: 14,
-  color: '#86EFAC',
+  background: '#FFFFFF',
+  borderRadius: 16,
+  padding: '20px 18px',
+  border: '1px solid #E2E8F0',
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
 };
 
 const formStyle: React.CSSProperties = {
-  padding: '28px 24px',
   display: 'flex',
   flexDirection: 'column',
-  gap: 20,
+  gap: 16,
 };
 
 const labelStyle: React.CSSProperties = {
   display: 'block',
-  fontSize: 13,
+  fontSize: 14,
   fontWeight: 700,
-  color: '#86EFAC',
+  color: '#0F291E',
   marginBottom: 8,
-  textTransform: 'uppercase',
-  letterSpacing: 0.5,
+};
+
+const labelSubtleStyle: React.CSSProperties = {
+  display: 'block',
+  fontSize: 12,
+  fontWeight: 600,
+  color: '#64748B',
+  marginBottom: 6,
 };
 
 const categoryGridStyle: React.CSSProperties = {
@@ -329,169 +215,135 @@ const categoryGridStyle: React.CSSProperties = {
   gap: 8,
 };
 
-const categoryChipStyle: React.CSSProperties = {
+const categoryBtnStyle: React.CSSProperties = {
   padding: '8px 14px',
+  borderRadius: 10,
+  border: '1.5px solid',
   fontSize: 13,
-  borderRadius: 20,
-  border: '1.5px solid #1F6B46',
   cursor: 'pointer',
   transition: 'all 0.15s ease',
 };
 
-const starsContainerStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-};
-
-const starButtonStyle: React.CSSProperties = {
-  background: 'transparent',
-  border: 'none',
-  cursor: 'pointer',
-  padding: '2px 4px',
-  borderRadius: 4,
-};
-
-const ratingTextStyle: React.CSSProperties = {
-  marginLeft: 10,
-  fontSize: 14,
-  fontWeight: 600,
-  color: '#FACC15',
-};
-
-const rowStyle: React.CSSProperties = {
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: 14,
-};
-
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '12px 14px',
+const selectedNoticeStyle: React.CSSProperties = {
+  background: '#F0FDF4',
+  border: '1px solid #DCFCE7',
   borderRadius: 10,
-  border: '1.5px solid #1F6B46',
-  background: '#081D13',
-  color: '#ECFDF5',
-  fontSize: 14,
-  outline: 'none',
-  boxSizing: 'border-box',
-};
-
-const messageLabelWrapStyle: React.CSSProperties = {
+  padding: '8px 12px',
   display: 'flex',
-  justifyContent: 'space-between',
   alignItems: 'center',
+  gap: 8,
+  fontSize: 13,
 };
 
-const counterStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: '#86EFAC',
-  opacity: 0.8,
+const noticeLabelStyle: React.CSSProperties = {
+  color: '#64748B',
+  fontWeight: 600,
+};
+
+const noticeValueStyle: React.CSSProperties = {
+  color: '#15803D',
+  fontWeight: 700,
 };
 
 const textareaStyle: React.CSSProperties = {
   width: '100%',
+  borderRadius: 12,
+  border: '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
   padding: '12px 14px',
-  borderRadius: 10,
-  border: '1.5px solid #1F6B46',
-  background: '#081D13',
-  color: '#ECFDF5',
   fontSize: 14,
+  color: '#0F291E',
   outline: 'none',
-  resize: 'vertical',
-  minHeight: 120,
-  boxSizing: 'border-box',
   fontFamily: 'inherit',
+  resize: 'vertical',
   lineHeight: 1.5,
+  boxSizing: 'border-box',
 };
 
-const footerStyle: React.CSSProperties = {
+const twoColRowStyle: React.CSSProperties = {
   display: 'flex',
-  justifyContent: 'flex-end',
   gap: 12,
-  marginTop: 8,
-  paddingTop: 16,
-  borderTop: '1px solid #1F6B46',
 };
 
-const cancelBtnStyle: React.CSSProperties = {
-  padding: '12px 20px',
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  height: 42,
   borderRadius: 10,
-  border: '1.5px solid #1F6B46',
-  background: '#081D13',
-  color: '#86EFAC',
-  fontSize: 14,
-  fontWeight: 600,
-  cursor: 'pointer',
+  border: '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
+  padding: '0 12px',
+  fontSize: 13,
+  color: '#0F291E',
+  outline: 'none',
+  boxSizing: 'border-box',
 };
 
 const submitBtnStyle: React.CSSProperties = {
-  padding: '12px 26px',
-  borderRadius: 10,
-  border: 'none',
-  background: '#22C55E',
-  color: '#05160E',
-  fontSize: 14,
-  fontWeight: 700,
-  boxShadow: '0 4px 14px rgba(34, 197, 94, 0.3)',
-};
-
-const errorBannerStyle: React.CSSProperties = {
-  padding: '12px 16px',
-  borderRadius: 10,
-  background: '#451010',
-  border: '1.5px solid #EF4444',
-  color: '#FCA5A5',
-  fontSize: 14,
-  fontWeight: 500,
-};
-
-const successBoxStyle: React.CSSProperties = {
-  padding: '48px 24px',
-  textAlign: 'center',
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  gap: 16,
-};
-
-const successIconStyle: React.CSSProperties = {
-  fontSize: 54,
-};
-
-const successTitleStyle: React.CSSProperties = {
-  margin: 0,
-  fontSize: 24,
-  fontWeight: 800,
-  color: '#4ADE80',
-};
-
-const successDescStyle: React.CSSProperties = {
-  margin: 0,
-  fontSize: 15,
-  lineHeight: 1.6,
-  color: '#ECFDF5',
-  maxWidth: 480,
-};
-
-const doneBtnStyle: React.CSSProperties = {
-  padding: '12px 24px',
+  width: '100%',
+  height: 48,
   borderRadius: 12,
-  border: 'none',
   background: '#22C55E',
-  color: '#05160E',
+  color: '#FFFFFF',
+  border: 'none',
   fontSize: 15,
   fontWeight: 700,
   cursor: 'pointer',
-  boxShadow: '0 4px 14px rgba(34, 197, 94, 0.4)',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+  marginTop: 4,
 };
 
-const secondaryBtnStyle: React.CSSProperties = {
-  padding: '12px 20px',
-  borderRadius: 12,
-  border: '1.5px solid #1F6B46',
-  background: '#103322',
-  color: '#86EFAC',
+const errorBoxStyle: React.CSSProperties = {
+  background: '#FEE2E2',
+  border: '1px solid #FCA5A5',
+  color: '#B91C1C',
+  padding: '10px 14px',
+  borderRadius: 10,
+  fontSize: 13,
+  fontWeight: 600,
+};
+
+const successContainerStyle: React.CSSProperties = {
+  textAlign: 'center',
+  padding: '32px 16px',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 12,
+};
+
+const successIconBadgeStyle: React.CSSProperties = {
+  width: 56,
+  height: 56,
+  borderRadius: 16,
+  background: '#DCFCE7',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+const successTitleStyle: React.CSSProperties = {
+  fontSize: 18,
+  fontWeight: 800,
+  color: '#0F291E',
+};
+
+const successMessageStyle: React.CSSProperties = {
+  fontSize: 14,
+  color: '#475569',
+  lineHeight: 1.5,
+  maxWidth: 360,
+};
+
+const sendAnotherBtnStyle: React.CSSProperties = {
+  marginTop: 12,
+  padding: '10px 20px',
+  borderRadius: 10,
+  background: '#F0FDF4',
+  border: '1.5px solid #22C55E',
+  color: '#15803D',
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',

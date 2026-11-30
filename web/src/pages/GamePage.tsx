@@ -431,13 +431,13 @@ export const GamePage: React.FC = () => {
         <div style={sidebarStyle}>
           <div style={sideCardStyle}>
             <div style={sideHeaderStyle}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
                 <path d="M4 22h16" />
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
               </svg>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#ECFDF5' }}>Scores</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#0F291E' }}>Scores</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -450,15 +450,15 @@ export const GamePage: React.FC = () => {
                     alignItems: 'center',
                     padding: '6px 10px',
                     borderRadius: 8,
-                    background: s.userId === user?.id ? '#14452E' : 'transparent',
-                    border: s.userId === user?.id ? '1.5px solid #22C55E' : '1.5px solid transparent',
+                    background: s.userId === user?.id ? '#DCFCE7' : '#F8FAF9',
+                    border: s.userId === user?.id ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
                     fontSize: 14,
                   }}
                 >
-                  <span style={{ fontWeight: 700, color: '#ECFDF5' }}>
+                  <span style={{ fontWeight: 700, color: '#0F291E' }}>
                     #{i + 1} {s.username}
                   </span>
-                  <span style={{ fontWeight: 700, color: '#4ADE80' }}>
+                  <span style={{ fontWeight: 800, color: '#15803D' }}>
                     {s.totalPoints}
                   </span>
                 </div>
@@ -468,10 +468,10 @@ export const GamePage: React.FC = () => {
 
           <div style={{ ...sideCardStyle, flex: 1, display: 'flex', flexDirection: 'column' }}>
             <div style={sideHeaderStyle}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#ECFDF5' }}>Guesses</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#0F291E' }}>Guesses</span>
             </div>
 
             <div style={guessFeedStyle}>
@@ -482,12 +482,12 @@ export const GamePage: React.FC = () => {
                     fontSize: 13,
                     padding: '6px 10px',
                     borderRadius: 8,
-                    background: msg.isCorrect ? '#14532D' : '#081D13',
-                    border: msg.isCorrect ? '1.5px solid #22C55E' : '1px solid #1F6B46',
+                    background: msg.isCorrect ? '#DCFCE7' : '#F8FAF9',
+                    border: msg.isCorrect ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
                   }}
                 >
-                  <span style={{ color: '#ECFDF5', fontWeight: 700 }}>{msg.username}: </span>
-                  <span style={{ color: msg.isCorrect ? '#86EFAC' : '#D1FAE5', fontWeight: msg.isCorrect ? 700 : 500 }}>
+                  <span style={{ color: '#0F291E', fontWeight: 700 }}>{msg.username}: </span>
+                  <span style={{ color: msg.isCorrect ? '#15803D' : '#475569', fontWeight: msg.isCorrect ? 700 : 500 }}>
                     {msg.isCorrect ? `Guessed it (+${msg.points} pts)` : msg.text}
                   </span>
                 </div>
@@ -532,7 +532,7 @@ const centeredScreenStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 18,
-  background: '#05160E',
+  background: '#F8FAF9',
 };
 
 const modalCardStyle: React.CSSProperties = {
@@ -540,32 +540,33 @@ const modalCardStyle: React.CSSProperties = {
   maxWidth: 460,
   width: '100%',
   textAlign: 'center',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1.5px solid #86EFAC',
   borderRadius: 16,
+  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
 };
 
 const roundTagStyle: React.CSSProperties = {
   display: 'inline-block',
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '3px 12px',
   fontSize: 13,
   fontWeight: 700,
-  color: '#86EFAC',
+  color: '#15803D',
   marginBottom: 10,
 };
 
 const modalTitleStyle: React.CSSProperties = {
-  fontSize: 26,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontSize: 24,
+  fontWeight: 800,
+  color: '#0F291E',
   margin: '4px 0 6px',
 };
 
 const modalSubtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
+  color: '#64748B',
   fontSize: 14,
   margin: '0 0 22px',
 };
@@ -581,8 +582,7 @@ const iconBadgeStyle: React.CSSProperties = {
   height: 54,
   margin: '0 auto 14px',
   borderRadius: 12,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -597,36 +597,37 @@ const scoreListStyle: React.CSSProperties = {
 
 const primaryBtnStyle: React.CSSProperties = {
   background: '#22C55E',
-  color: '#05160E',
+  color: '#FFFFFF',
   padding: '13px 28px',
   fontSize: 15,
   fontWeight: 700,
-  borderRadius: 10,
+  borderRadius: 12,
   border: 'none',
   cursor: 'pointer',
   width: '100%',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
 };
 
 const revealedWordStyle: React.CSSProperties = {
   display: 'inline-block',
-  background: '#14452E',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '2px 12px',
-  color: '#4ADE80',
+  color: '#15803D',
 };
 
 const gameShellStyle: React.CSSProperties = {
   minHeight: '100vh',
   display: 'flex',
   flexDirection: 'column',
-  background: '#05160E',
+  background: '#F8FAF9',
 };
 
 const hudBarStyle: React.CSSProperties = {
-  background: '#0B2418',
-  borderBottom: '2px solid #1F6B46',
-  padding: '12px 24px',
+  background: '#FFFFFF',
+  borderBottom: '1px solid #E2E8F0',
+  padding: '12px 20px',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
@@ -635,13 +636,13 @@ const hudBarStyle: React.CSSProperties = {
 };
 
 const roundPillStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '5px 12px',
   fontSize: 14,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#15803D',
 };
 
 const timerBadgeStyle = (bg: string, darkText: boolean) => ({
@@ -652,18 +653,18 @@ const timerBadgeStyle = (bg: string, darkText: boolean) => ({
   padding: '4px 10px',
   fontSize: 20,
   fontWeight: 700,
-  color: darkText ? '#05160E' : '#ECFDF5',
+  color: darkText ? '#0F291E' : '#FFFFFF',
   textAlign: 'center' as const,
 });
 
 const wordClueBoxStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#F0FDF4',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 10,
   padding: '6px 18px',
   fontSize: 18,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontWeight: 800,
+  color: '#0F291E',
   textAlign: 'center',
 };
 
@@ -673,7 +674,7 @@ const artistRoleStyle: React.CSSProperties = {
   gap: 7,
   fontSize: 14,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#0F291E',
 };
 
 const arenaBodyStyle: React.CSSProperties = {
@@ -697,9 +698,10 @@ const sidebarStyle: React.CSSProperties = {
 
 const sideCardStyle: React.CSSProperties = {
   padding: 16,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
   borderRadius: 14,
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
 };
 
 const sideHeaderStyle: React.CSSProperties = {
@@ -708,7 +710,7 @@ const sideHeaderStyle: React.CSSProperties = {
   gap: 8,
   marginBottom: 10,
   paddingBottom: 8,
-  borderBottom: '1.5px dashed #1F6B46',
+  borderBottom: '1px dashed #E2E8F0',
 };
 
 const guessFeedStyle: React.CSSProperties = {
@@ -725,9 +727,9 @@ const guessInputStyle: React.CSSProperties = {
   flex: 1,
   padding: '10px 12px',
   borderRadius: 10,
-  border: '1.5px solid #1F6B46',
-  background: '#081D13',
-  color: '#ECFDF5',
+  border: '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
+  color: '#0F291E',
   fontSize: 14,
   fontWeight: 500,
   outline: 'none',
@@ -735,33 +737,34 @@ const guessInputStyle: React.CSSProperties = {
 
 const sendBtnStyle: React.CSSProperties = {
   background: '#22C55E',
-  color: '#05160E',
-  padding: '8px 14px',
+  color: '#FFFFFF',
+  padding: '8px 16px',
   fontSize: 14,
   fontWeight: 700,
   borderRadius: 10,
   border: 'none',
   cursor: 'pointer',
+  boxShadow: '0 2px 6px rgba(34, 197, 94, 0.3)',
 };
 
 const guessedBannerStyle: React.CSSProperties = {
-  background: '#14532D',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1.5px solid #86EFAC',
   borderRadius: 10,
   padding: '10px 12px',
   textAlign: 'center',
-  color: '#ECFDF5',
+  color: '#15803D',
   fontWeight: 700,
   fontSize: 13,
 };
 
 const artistBannerStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #1F6B46',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   borderRadius: 10,
   padding: '10px 12px',
   textAlign: 'center',
-  color: '#86EFAC',
+  color: '#15803D',
   fontWeight: 700,
   fontSize: 13,
 };
