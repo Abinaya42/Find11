@@ -6,6 +6,7 @@ import { socketService } from '../services/socket';
 import { auth } from '../lib/firebase';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { StrokeData, GuessMessage } from '../types';
+import { notifyTop } from '../stores/notificationStore';
 import toast from 'react-hot-toast';
 
 const WORD_CARD_BG = ['#14452E', '#103322', '#0D291C'];
@@ -97,13 +98,26 @@ export const GamePage: React.FC = () => {
 
       socketService.on('round:hint', (data: any) => {
         updateHint(data.hint);
-        toast(`Hint: ${data.hint}`, { duration: 3000 });
+        notifyTop({
+          type: 'live',
+          badge: '💡 LIVE CLUE',
+          title: 'Word Clue Revealed',
+          message: `Hint: ${data.hint}`,
+          duration: 3500,
+        });
       });
 
       socketService.on('round:end', (data: any) => {
         setRoundEndData(data);
         setPhase('round-end');
         if (data.scores) setScores(data.scores);
+        notifyTop({
+          type: 'live',
+          badge: '⏱️ ROUND COMPLETE',
+          title: `Round ${round?.roundNumber || ''} Ended`,
+          message: `The secret word was "${data.word || ''}".`,
+          duration: 4000,
+        });
         setTimeout(() => {
           if (!data.nextRound) return;
           setPhase('drawing');
@@ -114,6 +128,13 @@ export const GamePage: React.FC = () => {
       socketService.on('game:end', (data: any) => {
         setGameEndData(data);
         setPhase('game-end');
+        notifyTop({
+          type: 'success',
+          badge: '🏆 GAME FINISHED',
+          title: `${data.winner?.username || 'Winner'} Won the Game!`,
+          message: `Final winning score: ${data.winner?.score || 0} pts`,
+          duration: 6000,
+        });
       });
 
       socketService.on('draw:stroke', (data: any) => {
@@ -145,7 +166,13 @@ export const GamePage: React.FC = () => {
 
       socketService.on('guess:correct', (data: any) => {
         setHasGuessedCorrectly(true);
-        toast.success(`Correct! +${data.points} points`, { duration: 4000 });
+        notifyTop({
+          type: 'success',
+          badge: '🎉 CORRECT GUESS',
+          title: `You Guessed the Word!`,
+          message: `Rank #${data.rank || 1} • Earned +${data.points} points!`,
+          duration: 4500,
+        });
       });
 
       socketService.on('scores:updated', (data: any) => {

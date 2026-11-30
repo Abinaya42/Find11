@@ -4,6 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { getUserStats, getUserHistory } from '../services/api';
 import { FeedbackModal } from '../components/FeedbackModal';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { notifyTop } from '../stores/notificationStore';
 import { GameHistory } from '../types';
 
 const STAT_CARD_BG = ['#081D13', '#0D291C', '#103322', '#14452E'];
@@ -32,6 +33,16 @@ export const HomePage: React.FC = () => {
     navigate(`/lobby/${code}`);
   };
 
+  const handleDownloadApkClick = () => {
+    notifyTop({
+      type: 'live',
+      badge: '📥 DOWNLOADING',
+      title: 'Android APK Download Started',
+      message: 'Saving find11.apk (7.3 MB) to your device.',
+      duration: 4000,
+    });
+  };
+
   return (
     <div style={pageStyle}>
       <header style={headerStyle}>
@@ -46,6 +57,7 @@ export const HomePage: React.FC = () => {
           <a
             href="/find11.apk"
             download="find11.apk"
+            onClick={handleDownloadApkClick}
             style={downloadNavBtnStyle}
             title="Download Android APK directly"
           >
@@ -228,7 +240,12 @@ export const HomePage: React.FC = () => {
               </div>
             </div>
           </div>
-          <a href="/find11.apk" download="find11.apk" style={downloadActionBtnStyle}>
+          <a
+            href="/find11.apk"
+            download="find11.apk"
+            onClick={handleDownloadApkClick}
+            style={downloadActionBtnStyle}
+          >
             Download APK (7.3 MB) ↓
           </a>
         </div>

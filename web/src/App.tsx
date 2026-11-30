@@ -22,9 +22,26 @@ import { GamePage } from './pages/GamePage';
 import { GameHistoryPage } from './pages/GameHistoryPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { FeedbackPage } from './pages/FeedbackPage';
+import { TopNotificationBanner } from './components/TopNotificationBanner';
+import { notifyTop } from './stores/notificationStore';
 
 export const App: React.FC = () => {
   const { setUser, setFirebaseUser } = useAuthStore();
+
+  useEffect(() => {
+    // Show top-of-screen sliding live status banner immediately on initial load
+    const timer = setTimeout(() => {
+      notifyTop({
+        type: 'live',
+        badge: '🟢 LIVE ONLINE',
+        title: 'Find 11 Services Active',
+        message: 'Real-time sync and multiplayer matchmaking ready.',
+        duration: 4500,
+      });
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (fbUser) => {
@@ -45,6 +62,7 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter>
+      <TopNotificationBanner />
       <Toaster
         position="top-center"
         toastOptions={{

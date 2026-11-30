@@ -5,6 +5,7 @@ import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
 import { auth } from '../lib/firebase';
 import { Player } from '../types';
+import { notifyTop } from '../stores/notificationStore';
 import toast from 'react-hot-toast';
 
 const AVATAR_COLORS = ['#15803D', '#166534', '#14532D', '#103322', '#0D291C', '#1F6B46'];
@@ -65,6 +66,13 @@ export const LobbyPage: React.FC = () => {
       socket.on('room:updated', (data: any) => {
         setPlayers(data.players);
         if (room) setRoom({ ...room, hostId: data.hostId });
+        notifyTop({
+          type: 'live',
+          badge: '🟢 ROOM SYNC',
+          title: 'Room Updated',
+          message: `${data.players?.length || 0} / 11 players in room #${code}`,
+          duration: 3500,
+        });
       });
 
       socket.on('host:changed', (data: any) => {
@@ -74,6 +82,13 @@ export const LobbyPage: React.FC = () => {
 
       socket.on('error', (data: any) => {
         toast.error(data.message || 'Could not update room');
+        notifyTop({
+          type: 'alert',
+          badge: '🔴 ALERT',
+          title: 'Room Notice',
+          message: data.message || 'Could not update room state',
+          duration: 4500,
+        });
       });
 
       socket.on('game:started', () => {
