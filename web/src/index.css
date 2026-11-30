@@ -143,3 +143,16 @@ input:focus-visible {
     width: 0%;
   }
 }
+
+/* Mobile-only transient top notification (< 768px) */
+.mobile-only-top-notification {
+  display: flex !important;
+}
+
+@media (min-width: 768px) {
+  .mobile-only-top-notification {
+    display: none !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}

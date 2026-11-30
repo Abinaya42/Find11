@@ -1,13 +1,34 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNotificationStore, TopNotification } from '../stores/notificationStore';
 
 export const TopNotificationBanner: React.FC = () => {
   const { notifications, removeNotification } = useNotificationStore();
+  const [isMobile, setIsMobile] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      return window.innerWidth < 768;
+    }
+    return false;
+  });
 
-  if (notifications.length === 0) return null;
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Show only on mobile viewport (< 768px) and only when there is an active transient notification
+  if (!isMobile || notifications.length === 0) return null;
 
   return (
-    <div style={containerStyle} aria-live="polite" aria-label="Live Notifications">
+    <div
+      className="mobile-only-top-notification"
+      style={containerStyle}
+      aria-live="polite"
+      aria-label="Live Notifications"
+    >
       {notifications.map((n) => (
         <NotificationItem key={n.id} notification={n} onDismiss={() => removeNotification(n.id)} />
       ))}

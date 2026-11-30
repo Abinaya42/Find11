@@ -54,15 +54,6 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div style={navActionsStyle}>
-          <a
-            href="/find11.apk"
-            download="find11.apk"
-            onClick={handleDownloadApkClick}
-            style={downloadNavBtnStyle}
-            title="Download Android APK directly"
-          >
-            🤖 Download APK
-          </a>
           {isInstallable && (
             <button
               onClick={installApp}
@@ -582,22 +573,6 @@ const feedbackActionBtnStyle: React.CSSProperties = {
   fontWeight: 700,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
-};
-
-const downloadNavBtnStyle: React.CSSProperties = {
-  background: '#0D291C',
-  color: '#4ADE80',
-  border: '1.5px solid #22C55E',
-  borderRadius: 9,
-  padding: '8px 12px',
-  fontSize: 13,
-  fontWeight: 700,
-  textDecoration: 'none',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.25)',
-  cursor: 'pointer',
 };
 
 const downloadBannerCardStyle: React.CSSProperties = {
