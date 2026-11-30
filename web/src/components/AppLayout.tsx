@@ -81,10 +81,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           </div>
 
           <div style={headerRightStyle}>
-            <div style={statusPillStyle}>
-              <span style={onlineDotStyle} />
-              <span style={statusTextStyle}>Live 11</span>
-            </div>
+            <button
+              onClick={() => navigate('/leaderboard')}
+              style={leaderboardTopBtnStyle}
+              title="Open Leaderboard & Rankings"
+              aria-label="Leaderboard"
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+              <span style={leaderboardTopTextStyle}>Leaderboard</span>
+            </button>
             <button
               onClick={() => navigate('/settings')}
               style={settingsBtnStyle}
@@ -234,25 +244,19 @@ const headerRightStyle: React.CSSProperties = {
   gap: 10,
 };
 
-const statusPillStyle: React.CSSProperties = {
+const leaderboardTopBtnStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   gap: 6,
   background: '#F0FDF4',
-  border: '1px solid #DCFCE7',
-  padding: '4px 10px',
+  border: '1.5px solid #BBF7D0',
+  padding: '6px 12px',
   borderRadius: 999,
+  cursor: 'pointer',
+  transition: 'all 0.15s ease',
 };
 
-const onlineDotStyle: React.CSSProperties = {
-  width: 7,
-  height: 7,
-  borderRadius: '50%',
-  background: '#22C55E',
-  boxShadow: '0 0 6px rgba(34, 197, 94, 0.6)',
-};
-
-const statusTextStyle: React.CSSProperties = {
+const leaderboardTopTextStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
   color: '#15803D',

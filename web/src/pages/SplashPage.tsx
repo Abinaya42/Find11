@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 
-const PILL_BG = ['#081D13', '#103322', '#14452E'];
-
 export const SplashPage: React.FC = () => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuthStore();
@@ -11,7 +9,7 @@ export const SplashPage: React.FC = () => {
   useEffect(() => {
     const timer = setTimeout(() => {
       navigate(isAuthenticated ? '/home' : '/onboarding');
-    }, 2000);
+    }, 1800);
     return () => clearTimeout(timer);
   }, [isAuthenticated, navigate]);
 
@@ -19,25 +17,15 @@ export const SplashPage: React.FC = () => {
     <div style={pageStyle}>
       <div style={cardStyle}>
         <div style={logoBadgeStyle}>
-          <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+          <img src="/logo.png" alt="Find 11" style={logoImgStyle} />
         </div>
 
         <h1 style={titleStyle}>Find 11</h1>
+        <p style={subtitleStyle}>Multiplayer Sketch &amp; Guess</p>
 
         <div style={taglineRowStyle}>
-          {['Draw', 'Guess', 'Win'].map((word, idx) => (
-            <span
-              key={word}
-              style={{
-                background: PILL_BG[idx % PILL_BG.length],
-                border: '1.5px solid #22C55E',
-                borderRadius: 99,
-                padding: '4px 14px',
-                fontSize: 13,
-                fontWeight: 700,
-                color: '#ECFDF5',
-              }}
-            >
+          {['Draw', 'Guess', 'Win'].map((word) => (
+            <span key={word} style={taglineBadgeStyle}>
               {word}
             </span>
           ))}
@@ -45,13 +33,14 @@ export const SplashPage: React.FC = () => {
 
         <div style={loaderWrapStyle}>
           <div style={spinnerStyle} />
-          <span style={loadingTextStyle}>Loading...</span>
+          <span style={loadingTextStyle}>Loading game arena...</span>
         </div>
       </div>
     </div>
   );
 };
 
+// ── Styles (Fresh, Clean White & Light Green) ────────────────────────────────
 const pageStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -59,41 +48,57 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 20,
-  background: '#05160E',
+  background: '#F8FAF9',
 };
 
 const cardStyle: React.CSSProperties = {
-  padding: '40px 32px 34px',
-  maxWidth: 400,
+  padding: '44px 32px 38px',
+  maxWidth: 380,
   width: '100%',
   textAlign: 'center',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 16,
+  background: '#FFFFFF',
+  border: '1px solid #E2E8F0',
+  borderRadius: 24,
+  boxShadow: '0 8px 30px rgba(34, 197, 94, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04)',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
 };
 
 const logoBadgeStyle: React.CSSProperties = {
-  width: 68,
-  height: 68,
-  borderRadius: 16,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  width: 76,
+  height: 76,
+  borderRadius: 20,
+  background: '#F0FDF4',
+  border: '2px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  marginBottom: 18,
+  padding: 6,
+  marginBottom: 16,
+  boxShadow: '0 4px 14px rgba(34, 197, 94, 0.15)',
+};
+
+const logoImgStyle: React.CSSProperties = {
+  width: '100%',
+  height: '100%',
+  objectFit: 'contain',
 };
 
 const titleStyle: React.CSSProperties = {
-  fontSize: 36,
-  fontWeight: 700,
-  color: '#ECFDF5',
-  letterSpacing: 0.5,
-  margin: '0 0 14px',
+  fontSize: 32,
+  fontWeight: 800,
+  color: '#0F291E',
+  letterSpacing: -0.5,
+  margin: '0 0 4px',
   lineHeight: 1.1,
+};
+
+const subtitleStyle: React.CSSProperties = {
+  fontSize: 13,
+  fontWeight: 600,
+  color: '#64748B',
+  margin: '0 0 20px',
 };
 
 const taglineRowStyle: React.CSSProperties = {
@@ -101,27 +106,37 @@ const taglineRowStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'center',
   gap: 8,
-  marginBottom: 28,
+  marginBottom: 32,
+};
+
+const taglineBadgeStyle: React.CSSProperties = {
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
+  borderRadius: 999,
+  padding: '4px 14px',
+  fontSize: 12,
+  fontWeight: 700,
+  color: '#15803D',
 };
 
 const loaderWrapStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
-  gap: 10,
+  gap: 12,
 };
 
 const spinnerStyle: React.CSSProperties = {
-  width: 30,
-  height: 30,
-  border: '3px solid #14452E',
-  borderTop: '3px solid #4ADE80',
+  width: 28,
+  height: 28,
+  border: '3px solid #DCFCE7',
+  borderTop: '3px solid #22C55E',
   borderRadius: '50%',
-  animation: 'spin 0.9s linear infinite',
+  animation: 'spin 0.8s linear infinite',
 };
 
 const loadingTextStyle: React.CSSProperties = {
-  fontSize: 15,
-  fontWeight: 700,
-  color: '#86EFAC',
+  fontSize: 13,
+  fontWeight: 600,
+  color: '#64748B',
 };

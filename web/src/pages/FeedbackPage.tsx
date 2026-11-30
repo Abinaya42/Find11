@@ -16,6 +16,7 @@ export const FeedbackPage: React.FC = () => {
   const [name, setName] = useState(user?.username || '');
   const [email, setEmail] = useState(user?.email || '');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [isAccordionOpen, setIsAccordionOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -60,6 +61,11 @@ export const FeedbackPage: React.FC = () => {
     }
   };
 
+  const handleSelectCategory = (cat: string) => {
+    setCategory(cat);
+    setIsAccordionOpen(false);
+  };
+
   const resetForm = () => {
     setMessage('');
     setSubmitted(false);
@@ -67,9 +73,8 @@ export const FeedbackPage: React.FC = () => {
   };
 
   return (
-    <AppLayout title="Feedback">
+    <AppLayout title="Feedback" showBack>
       <div style={containerStyle}>
-        {/* Main Feedback Card */}
         <div style={cardStyle}>
           {submitted ? (
             <div style={successContainerStyle}>
@@ -89,36 +94,70 @@ export const FeedbackPage: React.FC = () => {
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={formStyle}>
-              {/* Category Selection Section */}
-              <div>
-                <label style={labelStyle}>Select Feedback Category</label>
-                <div style={categoryGridStyle}>
-                  {CATEGORIES.map((cat) => {
-                    const isSelected = category === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setCategory(cat)}
-                        style={{
-                          ...categoryBtnStyle,
-                          background: isSelected ? '#DCFCE7' : '#FFFFFF',
-                          borderColor: isSelected ? '#22C55E' : '#E2E8F0',
-                          color: isSelected ? '#15803D' : '#475569',
-                          fontWeight: isSelected ? 700 : 500,
-                        }}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              {/* Expandable Category Accordion Section */}
+              <div style={accordionContainerStyle}>
+                <label style={labelStyle}>Feedback Category</label>
+                
+                {/* Tappable Accordion Header */}
+                <button
+                  type="button"
+                  onClick={() => setIsAccordionOpen((prev) => !prev)}
+                  style={accordionHeaderBtnStyle}
+                  aria-expanded={isAccordionOpen}
+                >
+                  <div style={accordionLeftStyle}>
+                    <span style={accordionSelectedBadgeStyle}>{category}</span>
+                    <span style={accordionPromptStyle}>Tap to change</span>
+                  </div>
 
-              {/* Selected Category Notice */}
-              <div style={selectedNoticeStyle}>
-                <span style={noticeLabelStyle}>Active Category:</span>
-                <span style={noticeValueStyle}>{category}</span>
+                  <div style={chevronWrapStyle}>
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="#15803D"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      style={{
+                        transform: isAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                        transition: 'transform 0.2s ease',
+                      }}
+                    >
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </div>
+                </button>
+
+                {/* Expandable Options List (Opens inline directly underneath) */}
+                {isAccordionOpen && (
+                  <div style={accordionOptionsListStyle}>
+                    {CATEGORIES.map((cat) => {
+                      const isSelected = category === cat;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => handleSelectCategory(cat)}
+                          style={{
+                            ...accordionOptionItemStyle,
+                            background: isSelected ? '#F0FDF4' : '#FFFFFF',
+                            color: isSelected ? '#15803D' : '#334155',
+                            fontWeight: isSelected ? 700 : 500,
+                          }}
+                        >
+                          <span>{cat}</span>
+                          {isSelected && (
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                              <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
               {/* Message Input */}
@@ -209,40 +248,78 @@ const labelSubtleStyle: React.CSSProperties = {
   marginBottom: 6,
 };
 
-const categoryGridStyle: React.CSSProperties = {
+const accordionContainerStyle: React.CSSProperties = {
   display: 'flex',
-  flexWrap: 'wrap',
-  gap: 8,
+  flexDirection: 'column',
 };
 
-const categoryBtnStyle: React.CSSProperties = {
+const accordionHeaderBtnStyle: React.CSSProperties = {
+  width: '100%',
+  minHeight: 46,
+  borderRadius: 12,
+  border: '1.5px solid #BBF7D0',
+  background: '#F8FAF9',
   padding: '8px 14px',
-  borderRadius: 10,
-  border: '1.5px solid',
-  fontSize: 13,
-  cursor: 'pointer',
-  transition: 'all 0.15s ease',
-};
-
-const selectedNoticeStyle: React.CSSProperties = {
-  background: '#F0FDF4',
-  border: '1px solid #DCFCE7',
-  borderRadius: 10,
-  padding: '8px 12px',
   display: 'flex',
   alignItems: 'center',
-  gap: 8,
-  fontSize: 13,
+  justifyContent: 'space-between',
+  cursor: 'pointer',
+  transition: 'border-color 0.15s ease',
 };
 
-const noticeLabelStyle: React.CSSProperties = {
-  color: '#64748B',
-  fontWeight: 600,
+const accordionLeftStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 10,
+  flexWrap: 'wrap',
 };
 
-const noticeValueStyle: React.CSSProperties = {
+const accordionSelectedBadgeStyle: React.CSSProperties = {
+  background: '#DCFCE7',
   color: '#15803D',
+  fontSize: 13,
   fontWeight: 700,
+  padding: '4px 10px',
+  borderRadius: 8,
+  border: '1px solid #86EFAC',
+};
+
+const accordionPromptStyle: React.CSSProperties = {
+  fontSize: 12,
+  color: '#64748B',
+  fontWeight: 500,
+};
+
+const chevronWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
+const accordionOptionsListStyle: React.CSSProperties = {
+  marginTop: 6,
+  background: '#FFFFFF',
+  border: '1.5px solid #DCFCE7',
+  borderRadius: 12,
+  padding: 6,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
+};
+
+const accordionOptionItemStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '10px 14px',
+  borderRadius: 8,
+  border: 'none',
+  fontSize: 13,
+  textAlign: 'left',
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  transition: 'background-color 0.15s ease',
 };
 
 const textareaStyle: React.CSSProperties = {

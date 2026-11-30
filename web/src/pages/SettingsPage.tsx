@@ -12,6 +12,19 @@ export const SettingsPage: React.FC = () => {
   const { isInstallable, isInstalled, installApp } = usePWAInstall();
   const [username, setUsername] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
+  const [musicEnabled, setMusicEnabled] = useState<boolean>(() => {
+    const saved = localStorage.getItem('find11_music_enabled');
+    return saved !== null ? saved === 'true' : true;
+  });
+
+  const toggleMusic = () => {
+    const nextVal = !musicEnabled;
+    setMusicEnabled(nextVal);
+    localStorage.setItem('find11_music_enabled', String(nextVal));
+    toast.success(nextVal ? 'Game Music: ON' : 'Game Music: OFF', {
+      icon: nextVal ? '🎵' : '🔇',
+    });
+  };
 
   const handleInstallClick = async () => {
     if (isInstalled) {
@@ -48,7 +61,7 @@ export const SettingsPage: React.FC = () => {
   return (
     <AppLayout title="Settings" showBack>
       <div style={containerStyle}>
-        {/* Display Name Section */}
+        {/* 1. Display Name Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
@@ -85,7 +98,47 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* PWA Mobile App Section */}
+        {/* 2. Audio & Music Toggle Section */}
+        <div style={cardStyle}>
+          <div style={cardHeaderStyle}>
+            <div style={iconBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+            </div>
+            <div style={{ flex: 1 }}>
+              <h2 style={cardTitleStyle}>Game Music &amp; Audio</h2>
+              <p style={cardSubtitleStyle}>Background game music and match sound effects</p>
+            </div>
+          </div>
+
+          <div style={musicControlRowStyle}>
+            <div style={musicInfoWrapStyle}>
+              <span style={musicStateBadgeStyle(musicEnabled)}>
+                {musicEnabled ? 'Music: ON' : 'Music: OFF'}
+              </span>
+              <span style={musicDescStyle}>
+                {musicEnabled ? 'Audio enabled during gameplay' : 'Muted during rounds'}
+              </span>
+            </div>
+
+            {/* Reliable On/Off Toggle Switch */}
+            <button
+              type="button"
+              onClick={toggleMusic}
+              style={toggleTrackStyle(musicEnabled)}
+              role="switch"
+              aria-checked={musicEnabled}
+              aria-label="Toggle game music"
+            >
+              <div style={toggleThumbStyle(musicEnabled)} />
+            </button>
+          </div>
+        </div>
+
+        {/* 3. PWA Mobile App Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
@@ -105,7 +158,7 @@ export const SettingsPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Account & Sign Out Section */}
+        {/* 4. Account & Sign Out Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
@@ -212,6 +265,58 @@ const saveBtnStyle: React.CSSProperties = {
   color: '#FFFFFF',
   boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
 };
+
+const musicControlRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  padding: '12px 14px',
+  background: '#F8FAF9',
+  borderRadius: 12,
+  border: '1px solid #E2E8F0',
+};
+
+const musicInfoWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+};
+
+const musicStateBadgeStyle = (enabled: boolean): React.CSSProperties => ({
+  display: 'inline-block',
+  fontSize: 13,
+  fontWeight: 800,
+  color: enabled ? '#15803D' : '#64748B',
+});
+
+const musicDescStyle: React.CSSProperties = {
+  fontSize: 12,
+  color: '#64748B',
+};
+
+const toggleTrackStyle = (enabled: boolean): React.CSSProperties => ({
+  width: 52,
+  height: 28,
+  borderRadius: 14,
+  background: enabled ? '#22C55E' : '#CBD5E1',
+  border: 'none',
+  padding: 2,
+  cursor: 'pointer',
+  position: 'relative',
+  transition: 'background-color 0.2s ease',
+});
+
+const toggleThumbStyle = (enabled: boolean): React.CSSProperties => ({
+  width: 24,
+  height: 24,
+  borderRadius: '50%',
+  background: '#FFFFFF',
+  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
+  position: 'absolute',
+  top: 2,
+  left: enabled ? 26 : 2,
+  transition: 'left 0.2s ease',
+});
 
 const secondaryBtnStyle: React.CSSProperties = {
   width: '100%',

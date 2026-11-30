@@ -1,72 +1,23 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { getUserStats, getUserHistory } from '../services/api';
-import { GameStats, GameHistory } from '../types';
+import { getUserStats } from '../services/api';
+import { GameStats } from '../types';
 import { AppLayout } from '../components/AppLayout';
 
-interface LeaderboardEntry {
-  username: string;
-  points: number;
-  rank: number;
-  isCurrentUser: boolean;
-}
-
 export const ProfilePage: React.FC = () => {
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const [stats, setStats] = useState<GameStats | null>(null);
-  const [history, setHistory] = useState<GameHistory[]>([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (!user) return;
-    Promise.all([
-      getUserStats(user.id).then(setStats).catch(() => {}),
-      getUserHistory(user.id).then((d) => setHistory(d.history)).catch(() => {}),
-    ]).finally(() => setLoading(false));
+    getUserStats(user.id)
+      .then(setStats)
+      .catch(() => {});
   }, [user]);
 
   const initials = user?.username?.slice(0, 2).toUpperCase() || 'P1';
-
-  // Aggregate leaderboard from actual game matches
-  const leaderboard: LeaderboardEntry[] = React.useMemo(() => {
-    const playerMap: Record<string, { totalPoints: number; isCurrent: boolean }> = {};
-
-    // Add current user
-    if (user?.username) {
-      playerMap[user.username] = {
-        totalPoints: stats?.totalPoints || 0,
-        isCurrent: true,
-      };
-    }
-
-    // Add competitors from game history
-    history.forEach((g) => {
-      g.topScores?.forEach((ts) => {
-        if (!playerMap[ts.username]) {
-          playerMap[ts.username] = {
-            totalPoints: ts.points,
-            isCurrent: ts.username === user?.username,
-          };
-        } else if (ts.username !== user?.username) {
-          playerMap[ts.username].totalPoints = Math.max(playerMap[ts.username].totalPoints, ts.points);
-        }
-      });
-    });
-
-    const sorted = Object.entries(playerMap)
-      .map(([username, data]) => ({
-        username,
-        points: data.totalPoints,
-        rank: 1,
-        isCurrentUser: data.isCurrent,
-      }))
-      .sort((a, b) => b.points - a.points);
-
-    return sorted.map((entry, index) => ({
-      ...entry,
-      rank: index + 1,
-    }));
-  }, [history, stats, user]);
 
   return (
     <AppLayout>
@@ -92,7 +43,7 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Game Statistics Section */}
+        {/* 1. Player Statistics Section */}
         <div style={sectionCardStyle}>
           <div style={sectionHeaderStyle}>
             <div style={sectionIconBadgeStyle}>
@@ -129,89 +80,27 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* Scoring & Leaderboard Section */}
+        {/* 2. Feedback Section (Placed right below Player Statistics) */}
         <div style={sectionCardStyle}>
           <div style={sectionHeaderStyle}>
             <div style={sectionIconBadgeStyle}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="8" r="7"></circle>
-                <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline>
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
             <div>
-              <h2 style={sectionTitleStyle}>Scoring &amp; Leaderboard</h2>
-              <p style={sectionSubtitleStyle}>Rankings based on multiplayer match scores</p>
+              <h2 style={sectionTitleStyle}>Feedback &amp; Suggestions</h2>
+              <p style={sectionSubtitleStyle}>Share your thoughts or report bugs to improve Find 11</p>
             </div>
           </div>
 
-          {loading ? (
-            <div style={loadingStateStyle}>Loading leaderboard...</div>
-          ) : leaderboard.length > 0 ? (
-            <div style={leaderboardListStyle}>
-              {leaderboard.map((item) => {
-                const isFirst = item.rank === 1;
-                const isSecond = item.rank === 2;
-                const isThird = item.rank === 3;
+          <p style={feedbackTextStyle}>
+            Have ideas for new game modes, UI improvements, or need to report an issue? Your feedback goes directly to our team.
+          </p>
 
-                return (
-                  <div
-                    key={`${item.rank}-${item.username}`}
-                    style={{
-                      ...leaderboardRowStyle,
-                      background: item.isCurrentUser
-                        ? '#F0FDF4'
-                        : isFirst
-                        ? '#FFFFFF'
-                        : '#FFFFFF',
-                      border: item.isCurrentUser
-                        ? '1.5px solid #86EFAC'
-                        : '1px solid #E2E8F0',
-                    }}
-                  >
-                    <div style={rankColStyle}>
-                      <span
-                        style={{
-                          ...rankBadgeStyle,
-                          background: isFirst
-                            ? '#FEF08A'
-                            : isSecond
-                            ? '#E2E8F0'
-                            : isThird
-                            ? '#FED7AA'
-                            : '#F8FAF9',
-                          color: isFirst
-                            ? '#854D0E'
-                            : isSecond
-                            ? '#475569'
-                            : isThird
-                            ? '#9A3412'
-                            : '#64748B',
-                        }}
-                      >
-                        {isFirst ? '🥇 1st' : isSecond ? '🥈 2nd' : isThird ? '🥉 3rd' : `#${item.rank}`}
-                      </span>
-                    </div>
-
-                    <div style={userColStyle}>
-                      <span style={playerNameStyle}>
-                        {item.username}
-                        {item.isCurrentUser && <span style={youTagStyle}>You</span>}
-                      </span>
-                    </div>
-
-                    <div style={scoreColStyle}>
-                      <span style={pointsValueStyle}>{item.points} pts</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div style={emptyStateStyle}>
-              <p style={emptyTextStyle}>No match scores recorded yet.</p>
-              <p style={emptySubtextStyle}>Join or host a game to enter the leaderboard!</p>
-            </div>
-          )}
+          <button onClick={() => navigate('/feedback')} style={feedbackActionBtnStyle}>
+            Send Feedback →
+          </button>
         </div>
       </div>
     </AppLayout>
@@ -397,96 +286,25 @@ const statLabelStyle: React.CSSProperties = {
   marginTop: 4,
 };
 
-const leaderboardListStyle: React.CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 8,
-};
-
-const leaderboardRowStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  padding: '10px 14px',
-  borderRadius: 12,
-  transition: 'background-color 0.15s ease',
-};
-
-const rankColStyle: React.CSSProperties = {
-  width: 70,
-  flexShrink: 0,
-};
-
-const rankBadgeStyle: React.CSSProperties = {
-  display: 'inline-block',
-  padding: '3px 8px',
-  borderRadius: 8,
-  fontSize: 12,
-  fontWeight: 800,
-};
-
-const userColStyle: React.CSSProperties = {
-  flex: 1,
-  minWidth: 0,
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-};
-
-const playerNameStyle: React.CSSProperties = {
-  fontSize: 14,
-  fontWeight: 700,
-  color: '#0F291E',
-  display: 'flex',
-  alignItems: 'center',
-  gap: 6,
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
-};
-
-const youTagStyle: React.CSSProperties = {
-  fontSize: 11,
-  fontWeight: 700,
-  background: '#DCFCE7',
-  color: '#15803D',
-  padding: '1px 6px',
-  borderRadius: 4,
-};
-
-const scoreColStyle: React.CSSProperties = {
-  textAlign: 'right',
-  flexShrink: 0,
-};
-
-const pointsValueStyle: React.CSSProperties = {
-  fontSize: 14,
-  fontWeight: 800,
-  color: '#15803D',
-};
-
-const loadingStateStyle: React.CSSProperties = {
-  textAlign: 'center',
-  padding: '24px',
-  color: '#64748B',
+const feedbackTextStyle: React.CSSProperties = {
   fontSize: 13,
+  color: '#475569',
+  lineHeight: 1.5,
+  margin: 0,
 };
 
-const emptyStateStyle: React.CSSProperties = {
-  textAlign: 'center',
-  padding: '24px 16px',
-  background: '#F8FAF9',
+const feedbackActionBtnStyle: React.CSSProperties = {
+  width: '100%',
+  height: 44,
   borderRadius: 12,
-  border: '1px dashed #CBD5E1',
-};
-
-const emptyTextStyle: React.CSSProperties = {
+  background: '#F0FDF4',
+  border: '1.5px solid #22C55E',
+  color: '#15803D',
   fontSize: 14,
   fontWeight: 700,
-  color: '#0F291E',
-};
-
-const emptySubtextStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: '#64748B',
-  marginTop: 4,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  transition: 'all 0.15s ease',
 };
