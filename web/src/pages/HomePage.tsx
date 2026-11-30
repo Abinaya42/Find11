@@ -48,7 +48,10 @@ export const HomePage: React.FC = () => {
             title="Settings"
             aria-label="Settings"
           >
-            <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#86EFAC" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
           </button>
           <button
             onClick={() => logout().then(() => navigate('/login'))}
@@ -63,7 +66,7 @@ export const HomePage: React.FC = () => {
         <div style={actionGridStyle}>
           <button onClick={() => navigate('/create-room')} style={createCardStyle}>
             <div style={actionIconBox}>
-              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+              <span style={{ fontSize: 22 }}>🎨</span>
             </div>
             <div>
               <span style={cardHeadingStyle}>Create Room</span>
@@ -77,7 +80,7 @@ export const HomePage: React.FC = () => {
           <div style={joinCardStyle}>
             <div style={joinHeaderStyle}>
               <div style={actionIconBox}>
-                <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+                <span style={{ fontSize: 22 }}>🎮</span>
               </div>
               <span style={cardHeadingStyle}>Join Room</span>
             </div>
@@ -109,7 +112,7 @@ export const HomePage: React.FC = () => {
         {stats && (
           <div style={sectionCardStyle}>
             <div style={sectionHeaderStyle}>
-              <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+              <span style={{ fontSize: 20 }}>📊</span>
               <h3 style={sectionTitleStyle}>Your Stats</h3>
             </div>
 
@@ -142,7 +145,7 @@ export const HomePage: React.FC = () => {
           <div style={sectionCardStyle}>
             <div style={historyHeaderStyle}>
               <div style={sectionHeaderNoMarginStyle}>
-                <img src="/logo.png" alt="Find 11" style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }} />
+                <span style={{ fontSize: 20 }}>🕒</span>
                 <h3 style={sectionTitleStyle}>Recent Games</h3>
               </div>
               <button onClick={() => navigate('/history')} style={seeAllBtnStyle}>
@@ -250,14 +253,17 @@ const profileBtnStyle: React.CSSProperties = {
 };
 
 const iconBtnStyle: React.CSSProperties = {
+  width: 38,
+  height: 38,
   background: '#103322',
   border: '1.5px solid #1F6B46',
   borderRadius: 9,
-  padding: '8px 10px',
+  padding: 0,
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
   cursor: 'pointer',
+  flexShrink: 0,
 };
 
 const signOutBtnStyle: React.CSSProperties = {
