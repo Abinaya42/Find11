@@ -3,14 +3,32 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { updateProfile } from '../services/api';
 import { FeedbackModal } from '../components/FeedbackModal';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import toast from 'react-hot-toast';
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout, setUser } = useAuthStore();
+  const { isInstallable, isInstalled, installApp } = usePWAInstall();
   const [username, setUsername] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
   const [showFeedback, setShowFeedback] = useState(false);
+
+  const handleInstallClick = async () => {
+    if (isInstalled) {
+      toast.success('Find 11 is already installed on your device!');
+      return;
+    }
+    if (isInstallable) {
+      const ok = await installApp();
+      if (ok) toast.success('App installed successfully!');
+    } else {
+      toast('On iOS Safari: Tap Share (📤) → "Add to Home Screen". On Chrome: Tap menu (⋮) → "Install app".', {
+        duration: 5000,
+        icon: '📲',
+      });
+    }
+  };
 
   const saveUsername = async () => {
     if (!username.trim() || username.length < 3) {
@@ -66,6 +84,20 @@ export const SettingsPage: React.FC = () => {
             }}
           >
             {saving ? 'Saving...' : 'Save Name'}
+          </button>
+        </div>
+
+        <div style={cardStyle}>
+          <h3 style={accountTitleStyle}>Install Mobile App</h3>
+          <p style={accountTextStyle}>
+            Add Find 11 to your home screen for quick fullscreen access, faster loading, and a native app experience.
+          </p>
+
+          <button
+            onClick={handleInstallClick}
+            style={feedbackBtnStyle}
+          >
+            <span>📲 {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install App' : 'Add to Home Screen'}</span>
           </button>
         </div>
 

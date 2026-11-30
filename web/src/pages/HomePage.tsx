@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { getUserStats, getUserHistory } from '../services/api';
 import { FeedbackModal } from '../components/FeedbackModal';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { GameHistory } from '../types';
 
 const STAT_CARD_BG = ['#081D13', '#0D291C', '#103322', '#14452E'];
@@ -10,6 +11,7 @@ const STAT_CARD_BG = ['#081D13', '#0D291C', '#103322', '#14452E'];
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
+  const { isInstallable, installApp } = usePWAInstall();
   const [joinCode, setJoinCode] = useState('');
   const [showFeedback, setShowFeedback] = useState(false);
   const [stats, setStats] = useState<{ gamesPlayed: number; gamesWon: number; avgScore: number; bestScore: number } | null>(null);
@@ -41,6 +43,15 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div style={navActionsStyle}>
+          {isInstallable && (
+            <button
+              onClick={installApp}
+              style={installNavBtnStyle}
+              title="Install Find 11 Mobile App"
+            >
+              📲 Install App
+            </button>
+          )}
           <button
             onClick={() => setShowFeedback(true)}
             style={feedbackNavBtnStyle}
@@ -122,7 +133,7 @@ export const HomePage: React.FC = () => {
           <div style={sectionCardStyle}>
             <div style={sectionHeaderStyle}>
               <span style={{ fontSize: 20 }}>📊</span>
-              <h3 style={sectionTitleStyle}>Your Stats</h3>
+              <h3 style={sectionTitleStyle}>Your Status</h3>
             </div>
 
             <div style={statsGridStyle}>
@@ -477,6 +488,21 @@ const historyPtsStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 600,
   marginTop: 4,
+};
+
+const installNavBtnStyle: React.CSSProperties = {
+  background: '#14452E',
+  color: '#4ADE80',
+  border: '1.5px solid #22C55E',
+  borderRadius: 9,
+  padding: '8px 12px',
+  fontSize: 13,
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.2)',
 };
 
 const feedbackNavBtnStyle: React.CSSProperties = {
