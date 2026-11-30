@@ -22,13 +22,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   const navItems = [
     {
       path: '/home',
-      label: 'Play',
+      label: 'Home',
       icon: (active: boolean) => (
         <svg width="22" height="22" viewBox="0 0 24 24" fill={active ? '#15803D' : 'none'} stroke={active ? '#15803D' : '#64748B'} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <rect x="2" y="6" width="20" height="12" rx="2"></rect>
-          <path d="M6 12h4m-2-2v4"></path>
-          <line x1="15" y1="11" x2="15.01" y2="11"></line>
-          <line x1="18" y1="13" x2="18.01" y2="13"></line>
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
         </svg>
       ),
     },

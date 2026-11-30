@@ -1,12 +1,20 @@
 import axios from 'axios';
+import { Capacitor } from '@capacitor/core';
 import { GameHistory, GameStats, Room, User } from '../types';
 
 const getBaseApiUrl = (): string => {
   const envUrl = import.meta.env.VITE_API_URL;
   if (typeof window !== 'undefined') {
+    // When running inside a native mobile APK (Capacitor Android/iOS), always use the live Render HTTPS backend
+    if (Capacitor.isNativePlatform() || window.location.protocol === 'capacitor:' || window.location.origin === 'https://localhost') {
+      return (envUrl && !envUrl.includes('localhost') && !envUrl.includes('127.0.0.1'))
+        ? envUrl.replace(/\/+$/, '')
+        : 'https://find11-game-1.onrender.com';
+    }
+
     const isLocalDev = window.location.hostname === 'localhost' && window.location.port === '5173';
-    // If not local dev server (e.g. Capacitor mobile app or Render production), use the live backend
-    if (!isLocalDev || window.location.protocol === 'capacitor:' || window.location.origin === 'https://localhost') {
+    // If not local dev server, use the live backend
+    if (!isLocalDev) {
       if (!envUrl || envUrl.includes('localhost') || envUrl.includes('127.0.0.1')) {
         return 'https://find11-game-1.onrender.com';
       }
