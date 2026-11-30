@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { auth } from '../lib/firebase';
 
@@ -9,11 +9,56 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireVerified = false }) => {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, isAuthInitialized } = useAuthStore();
+  const location = useLocation();
   const fbUser = auth.currentUser;
 
+  // Wait for initial Firebase auth check to finish before deciding redirection
+  if (!isAuthInitialized) {
+    return (
+      <div
+        style={{
+          minHeight: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          background: '#F8FAF9',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          color: '#0F291E',
+          gap: 12,
+        }}
+      >
+        <div
+          style={{
+            width: 36,
+            height: 36,
+            border: '3px solid #DCFCE7',
+            borderTopColor: '#15803D',
+            borderRadius: '50%',
+            animation: 'spin 0.8s linear infinite',
+          }}
+        />
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#15803D' }}>
+          Connecting to room...
+        </span>
+      </div>
+    );
+  }
+
   if (!isAuthenticated || !fbUser) {
-    return <Navigate to="/login" replace />;
+    // Preserve room code if user arrived from an invite or direct lobby link
+    const match = location.pathname.match(/^\/(?:join|lobby)\/([A-Za-z0-9]+)/i);
+    if (match && match[1]) {
+      const pendingCode = match[1].trim().toUpperCase();
+      try {
+        sessionStorage.setItem('find11_pending_room', pendingCode);
+        localStorage.setItem('find11_pending_room', pendingCode);
+      } catch {}
+    }
+
+    const redirectPath = encodeURIComponent(location.pathname + location.search);
+    return <Navigate to={`/login?redirect=${redirectPath}`} replace />;
   }
 
   if (requireVerified && !fbUser.emailVerified) {

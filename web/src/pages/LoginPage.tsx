@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,6 +15,7 @@ type FormData = z.infer<typeof schema>;
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login, isLoading } = useAuthStore();
   const [serverError, setServerError] = useState('');
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
@@ -35,7 +36,21 @@ export const LoginPage: React.FC = () => {
     try {
       await login(data.email, data.password);
       toast.success('Signed in successfully.');
-      navigate('/home');
+
+      // Check if user came from a room invite
+      const pendingRoom = sessionStorage.getItem('find11_pending_room') || localStorage.getItem('find11_pending_room');
+      const searchParams = new URLSearchParams(location.search);
+      const redirect = searchParams.get('redirect');
+
+      if (pendingRoom) {
+        sessionStorage.removeItem('find11_pending_room');
+        localStorage.removeItem('find11_pending_room');
+        navigate(`/lobby/${pendingRoom.toUpperCase()}`);
+      } else if (redirect) {
+        navigate(decodeURIComponent(redirect));
+      } else {
+        navigate('/home');
+      }
     } catch (err: any) {
       setServerError(err?.message || 'Sign in failed. Please check your credentials.');
     }

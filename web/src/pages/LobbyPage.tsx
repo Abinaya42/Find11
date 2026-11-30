@@ -20,12 +20,24 @@ export const LobbyPage: React.FC = () => {
   const [starting, setStarting] = useState(false);
   const socketRef = useRef(false);
 
+  const normalizedCode = (code || '').trim().toUpperCase();
+
+  const getCanonicalInviteUrl = (roomCode: string) => {
+    const origin = window.location.origin;
+    if (!origin || origin.includes('localhost') || origin.includes('capacitor:')) {
+      return `https://find11-game-1.onrender.com/join/${roomCode}`;
+    }
+    return `${origin}/join/${roomCode}`;
+  };
+
   const isHost = room?.hostId === user?.id;
   const allReady = players.length >= 2 && players.filter((p) => !p.isHost).every((p) => p.isReady);
 
   useEffect(() => {
-    if (!user || !code || socketRef.current) return;
+    if (!user || !normalizedCode || socketRef.current) return;
     socketRef.current = true;
+
+    setInviteLink(getCanonicalInviteUrl(normalizedCode));
 
     const connectAndJoin = async () => {
       const fbUser = auth.currentUser;
@@ -37,22 +49,24 @@ export const LobbyPage: React.FC = () => {
       const socket = socketService.connect(token);
 
       socket.on('room:joined', (data: any) => {
+        const cleanCode = (data.code || normalizedCode).toUpperCase();
         setRoom({
           id: data.roomId,
-          code: data.code,
+          code: cleanCode,
           hostId: data.hostId,
           status: 'WAITING',
           maxPlayers: 11,
           players: data.players,
         });
         setPlayers(data.players);
-        setInviteLink(`${window.location.origin}/join/${data.code}`);
+        setInviteLink(getCanonicalInviteUrl(cleanCode));
       });
 
       socket.on('room:created', (data: any) => {
+        const cleanCode = (data.code || normalizedCode).toUpperCase();
         setRoom({
           id: data.roomId,
-          code: data.code,
+          code: cleanCode,
           hostId: user.id,
           status: 'WAITING',
           maxPlayers: 11,
@@ -60,7 +74,7 @@ export const LobbyPage: React.FC = () => {
           inviteLink: data.inviteLink,
         });
         setPlayers(data.players);
-        setInviteLink(data.inviteLink || `${window.location.origin}/join/${data.code}`);
+        setInviteLink(data.inviteLink || getCanonicalInviteUrl(cleanCode));
       });
 
       socket.on('room:updated', (data: any) => {
@@ -70,7 +84,7 @@ export const LobbyPage: React.FC = () => {
           type: 'live',
           badge: '🟢 ROOM SYNC',
           title: 'Room Updated',
-          message: `${data.players?.length || 0} / 11 players in room #${code}`,
+          message: `${data.players?.length || 0} / 11 players in room #${normalizedCode}`,
           duration: 3500,
         });
       });
@@ -92,13 +106,13 @@ export const LobbyPage: React.FC = () => {
       });
 
       socket.on('game:started', () => {
-        navigate(`/game/${code}`);
+        navigate(`/game/${normalizedCode}`);
       });
 
       if (window.location.pathname.includes('/create-room')) {
         socketService.createRoom(user.username);
       } else {
-        socketService.joinRoom(code);
+        socketService.joinRoom(normalizedCode);
       }
     };
 
@@ -111,12 +125,12 @@ export const LobbyPage: React.FC = () => {
       socketService.off('host:changed');
       socketService.off('game:started');
     };
-  }, [code, user]);
+  }, [normalizedCode, user]);
 
   const toggleReady = () => {
     const newReady = !isReady;
     setIsReady(newReady);
-    socketService.setReady(code!, newReady);
+    socketService.setReady(normalizedCode, newReady);
   };
 
   const startGame = () => {
@@ -125,16 +139,34 @@ export const LobbyPage: React.FC = () => {
       return;
     }
     setStarting(true);
-    socketService.startGame(code!);
+    socketService.startGame(normalizedCode);
   };
 
-  const copyInvite = () => {
-    navigator.clipboard.writeText(inviteLink);
-    toast.success('Invite link copied.');
+  const copyInvite = async () => {
+    const shareUrl = inviteLink || getCanonicalInviteUrl(normalizedCode);
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Find 11 - Join Room',
+          text: `Join my Find 11 multiplayer match room #${normalizedCode}!`,
+          url: shareUrl,
+        });
+        return;
+      } catch (err: any) {
+        if (err.name === 'AbortError') return;
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      toast.success('Invite link copied to clipboard!');
+    } catch {
+      toast.success(`Invite link: ${shareUrl}`);
+    }
   };
 
   const leaveRoom = () => {
-    socketService.leaveRoom(code!);
+    socketService.leaveRoom(normalizedCode);
     navigate('/home');
   };
 
@@ -148,7 +180,7 @@ export const LobbyPage: React.FC = () => {
               <h1 style={lobbyTitleStyle}>Lobby</h1>
 
               <div style={codeRowStyle}>
-                <span style={codeTicketStyle}>{code}</span>
+                <span style={codeTicketStyle}>{normalizedCode}</span>
                 <button onClick={copyInvite} style={copyBtnStyle}>
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />

@@ -17,6 +17,7 @@ interface AuthState {
   firebaseUser: any | null;
   isAuthenticated: boolean;
   isLoading: boolean;
+  isAuthInitialized: boolean;
   error: string | null;
 
   register: (email: string, password: string, username: string) => Promise<void>;
@@ -26,6 +27,7 @@ interface AuthState {
   resendVerification: () => Promise<void>;
   setUser: (user: User | null) => void;
   setFirebaseUser: (fbUser: any) => void;
+  setAuthInitialized: (val: boolean) => void;
   clearError: () => void;
 }
 
@@ -36,6 +38,7 @@ export const useAuthStore = create<AuthState>()(
       firebaseUser: null,
       isAuthenticated: false,
       isLoading: false,
+      isAuthInitialized: false,
       error: null,
 
       register: async (email, password, username) => {
@@ -94,6 +97,7 @@ export const useAuthStore = create<AuthState>()(
 
       setUser: (user) => set({ user, isAuthenticated: !!user }),
       setFirebaseUser: (fbUser) => set({ firebaseUser: fbUser }),
+      setAuthInitialized: (isAuthInitialized) => set({ isAuthInitialized }),
       clearError: () => set({ error: null }),
     }),
     {

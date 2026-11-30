@@ -8,7 +8,16 @@ export const SplashPage: React.FC = () => {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigate(isAuthenticated ? '/home' : '/onboarding');
+      const pendingRoom = sessionStorage.getItem('find11_pending_room') || localStorage.getItem('find11_pending_room');
+      if (pendingRoom && isAuthenticated) {
+        sessionStorage.removeItem('find11_pending_room');
+        localStorage.removeItem('find11_pending_room');
+        navigate(`/lobby/${pendingRoom.toUpperCase()}`);
+      } else if (pendingRoom) {
+        navigate(`/login?redirect=${encodeURIComponent(`/lobby/${pendingRoom.toUpperCase()}`)}`);
+      } else {
+        navigate(isAuthenticated ? '/home' : '/onboarding');
+      }
     }, 1800);
     return () => clearTimeout(timer);
   }, [isAuthenticated, navigate]);

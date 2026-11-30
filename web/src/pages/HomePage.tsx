@@ -16,6 +16,17 @@ export const HomePage: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
+    try {
+      const pending = sessionStorage.getItem('find11_pending_room') || localStorage.getItem('find11_pending_room');
+      if (pending) {
+        sessionStorage.removeItem('find11_pending_room');
+        localStorage.removeItem('find11_pending_room');
+        navigate(`/lobby/${pending.toUpperCase()}`);
+      }
+    } catch {}
+  }, [navigate]);
+
+  useEffect(() => {
     if (!user) return;
     getUserStats(user.id)
       .then(setStats)

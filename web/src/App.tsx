@@ -27,9 +27,20 @@ import { TopNotificationBanner } from './components/TopNotificationBanner';
 import { notifyTop } from './stores/notificationStore';
 
 export const App: React.FC = () => {
-  const { setUser, setFirebaseUser } = useAuthStore();
+  const { setUser, setFirebaseUser, setAuthInitialized } = useAuthStore();
 
   useEffect(() => {
+    // Check if URL has ?join= or ?room= query param on initial load
+    try {
+      const searchParams = new URLSearchParams(window.location.search);
+      const queryRoom = searchParams.get('join') || searchParams.get('room');
+      if (queryRoom) {
+        const normalized = queryRoom.trim().toUpperCase();
+        sessionStorage.setItem('find11_pending_room', normalized);
+        localStorage.setItem('find11_pending_room', normalized);
+      }
+    } catch {}
+
     // Show top-of-screen sliding live status banner immediately on initial load
     const timer = setTimeout(() => {
       notifyTop({
@@ -53,13 +64,16 @@ export const App: React.FC = () => {
           setUser(user);
         } catch {
           setUser(null);
+        } finally {
+          setAuthInitialized(true);
         }
       } else {
         setUser(null);
+        setAuthInitialized(true);
       }
     });
     return unsub;
-  }, [setUser, setFirebaseUser]);
+  }, [setUser, setFirebaseUser, setAuthInitialized]);
 
   return (
     <BrowserRouter>

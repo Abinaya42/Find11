@@ -59,7 +59,8 @@ export class GameEngine {
     const players = new Map<string, Player>();
     players.set(userId, player);
 
-    const inviteLink = `${process.env.CLIENT_URL || 'http://localhost:5173'}/join/${code}`;
+    const clientBase = (process.env.CLIENT_URL || 'https://find11-game-1.onrender.com').split(',')[0].trim().replace(/\/+$/, '');
+    const inviteLink = `${clientBase}/join/${code}`;
 
     const roomState: RoomState = {
       id: uuidv4(),
@@ -92,11 +93,12 @@ export class GameEngine {
   }
 
   async joinRoom(
-    code: string,
+    rawCode: string,
     userId: string,
     username: string,
     socketId: string
   ): Promise<{ success: boolean; error?: string; room?: RoomState }> {
+    const code = (rawCode || '').trim().toUpperCase();
     const room = this.rooms.get(code);
 
     if (!room) {
