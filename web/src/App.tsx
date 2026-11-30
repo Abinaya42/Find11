@@ -21,6 +21,7 @@ import { LobbyPage } from './pages/LobbyPage';
 import { GamePage } from './pages/GamePage';
 import { GameHistoryPage } from './pages/GameHistoryPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { FeedbackPage } from './pages/FeedbackPage';
 
 export const App: React.FC = () => {
   const { setUser, setFirebaseUser } = useAuthStore();
@@ -76,6 +77,7 @@ export const App: React.FC = () => {
         <Route path="/game/:code" element={<ProtectedRoute><GamePage /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><GameHistoryPage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+        <Route path="/feedback" element={<FeedbackPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

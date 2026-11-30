@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { updateProfile } from '../services/api';
+import { FeedbackModal } from '../components/FeedbackModal';
 import toast from 'react-hot-toast';
 
 export const SettingsPage: React.FC = () => {
@@ -9,6 +10,7 @@ export const SettingsPage: React.FC = () => {
   const { user, logout, setUser } = useAuthStore();
   const [username, setUsername] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   const saveUsername = async () => {
     if (!username.trim() || username.length < 3) {
@@ -68,6 +70,20 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         <div style={cardStyle}>
+          <h3 style={accountTitleStyle}>Feedback & Suggestions</h3>
+          <p style={accountTextStyle}>
+            Have an idea for a new feature or found a bug? Let us know directly.
+          </p>
+
+          <button
+            onClick={() => setShowFeedback(true)}
+            style={feedbackBtnStyle}
+          >
+            <span>💬 Send Feedback</span>
+          </button>
+        </div>
+
+        <div style={cardStyle}>
           <h3 style={accountTitleStyle}>Account</h3>
           <p style={accountTextStyle}>
             Signed in as <strong style={{ color: '#ECFDF5' }}>{user?.email}</strong>
@@ -86,6 +102,8 @@ export const SettingsPage: React.FC = () => {
           </button>
         </div>
       </main>
+
+      <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} />
     </div>
   );
 };
@@ -191,6 +209,20 @@ const accountTextStyle: React.CSSProperties = {
 const logoutBtnStyle: React.CSSProperties = {
   background: '#103322',
   color: '#ECFDF5',
+  border: '1.5px solid #22C55E',
+  borderRadius: 10,
+  padding: '10px 18px',
+  fontSize: 14,
+  fontWeight: 700,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  cursor: 'pointer',
+};
+
+const feedbackBtnStyle: React.CSSProperties = {
+  background: '#14452E',
+  color: '#4ADE80',
   border: '1.5px solid #22C55E',
   borderRadius: 10,
   padding: '10px 18px',

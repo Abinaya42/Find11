@@ -13,6 +13,7 @@ import { setupSocketHandlers } from './socket/handlers';
 import { createAuthRouter } from './routes/auth';
 import { createRoomsRouter } from './routes/rooms';
 import { createUsersRouter } from './routes/users';
+import { createFeedbackRouter } from './routes/feedback';
 
 import fs from 'fs';
 import path from 'path';
@@ -118,6 +119,7 @@ setupSocketHandlers(io, prisma, engine);
 app.use('/api/auth', createAuthRouter(prisma));
 app.use('/api/rooms', createRoomsRouter(prisma));
 app.use('/api/users', createUsersRouter(prisma));
+app.use('/api/feedback', createFeedbackRouter());
 
 app.get('/health', (_req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { getUserStats, getUserHistory } from '../services/api';
+import { FeedbackModal } from '../components/FeedbackModal';
 import { GameHistory } from '../types';
 
 const STAT_CARD_BG = ['#081D13', '#0D291C', '#103322', '#14452E'];
@@ -10,6 +11,7 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout } = useAuthStore();
   const [joinCode, setJoinCode] = useState('');
+  const [showFeedback, setShowFeedback] = useState(false);
   const [stats, setStats] = useState<{ gamesPlayed: number; gamesWon: number; avgScore: number; bestScore: number } | null>(null);
   const [history, setHistory] = useState<GameHistory[]>([]);
   const [, setLoading] = useState(true);
@@ -39,6 +41,13 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div style={navActionsStyle}>
+          <button
+            onClick={() => setShowFeedback(true)}
+            style={feedbackNavBtnStyle}
+            title="Send Feedback"
+          >
+            💬 Feedback
+          </button>
           <button onClick={() => navigate('/profile')} style={profileBtnStyle}>
             {user?.username || 'Player'}
           </button>
@@ -189,7 +198,22 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         )}
+
+        <div style={feedbackBannerCardStyle}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span style={{ fontSize: 30 }}>💌</span>
+            <div>
+              <div style={{ fontWeight: 800, color: '#ECFDF5', fontSize: 16 }}>Have thoughts or suggestions?</div>
+              <div style={{ color: '#86EFAC', fontSize: 13, marginTop: 2 }}>Help improve Find 11 by sharing feedback, ideas, or reporting bugs.</div>
+            </div>
+          </div>
+          <button onClick={() => setShowFeedback(true)} style={feedbackActionBtnStyle}>
+            Send Feedback
+          </button>
+        </div>
       </main>
+
+      <FeedbackModal isOpen={showFeedback} onClose={() => setShowFeedback(false)} />
     </div>
   );
 };
@@ -453,4 +477,43 @@ const historyPtsStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 600,
   marginTop: 4,
+};
+
+const feedbackNavBtnStyle: React.CSSProperties = {
+  background: '#103322',
+  color: '#86EFAC',
+  border: '1.5px solid #1F6B46',
+  borderRadius: 9,
+  padding: '8px 12px',
+  fontSize: 13,
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  transition: 'all 0.15s ease',
+};
+
+const feedbackBannerCardStyle: React.CSSProperties = {
+  background: '#0B2418',
+  border: '1.5px solid #1F6B46',
+  borderRadius: 16,
+  padding: '20px 24px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: 16,
+};
+
+const feedbackActionBtnStyle: React.CSSProperties = {
+  background: '#14452E',
+  color: '#4ADE80',
+  border: '1.5px solid #22C55E',
+  borderRadius: 10,
+  padding: '10px 20px',
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
 };
