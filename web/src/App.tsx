@@ -22,6 +22,7 @@ import { GamePage } from './pages/GamePage';
 import { GameHistoryPage } from './pages/GameHistoryPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { FeedbackPage } from './pages/FeedbackPage';
 import { TopNotificationBanner } from './components/TopNotificationBanner';
 import { notifyTop } from './stores/notificationStore';
 
@@ -97,6 +98,7 @@ export const App: React.FC = () => {
         <Route path="/history" element={<ProtectedRoute><GameHistoryPage /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
+        <Route path="/feedback" element={<FeedbackPage />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

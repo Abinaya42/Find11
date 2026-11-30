@@ -79,6 +79,29 @@ export const ProfilePage: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* 2. Feedback Section (Placed right below Player Statistics) */}
+        <div style={sectionCardStyle}>
+          <div style={sectionHeaderStyle}>
+            <div style={sectionIconBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 style={sectionTitleStyle}>Feedback &amp; Suggestions</h2>
+              <p style={sectionSubtitleStyle}>Share your thoughts or report bugs to improve Find 11</p>
+            </div>
+          </div>
+
+          <p style={feedbackTextStyle}>
+            Have ideas for new game modes, UI improvements, or need to report an issue? Your feedback goes directly to our team.
+          </p>
+
+          <button onClick={() => navigate('/feedback')} style={feedbackActionBtnStyle}>
+            Send Feedback →
+          </button>
+        </div>
       </div>
     </AppLayout>
   );
@@ -261,4 +284,27 @@ const statLabelStyle: React.CSSProperties = {
   fontWeight: 600,
   color: '#64748B',
   marginTop: 4,
+};
+
+const feedbackTextStyle: React.CSSProperties = {
+  fontSize: 13,
+  color: '#475569',
+  lineHeight: 1.5,
+  margin: 0,
+};
+
+const feedbackActionBtnStyle: React.CSSProperties = {
+  width: '100%',
+  height: 44,
+  borderRadius: 12,
+  background: '#F0FDF4',
+  border: '1.5px solid #22C55E',
+  color: '#15803D',
+  fontSize: 14,
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  transition: 'all 0.15s ease',
 };
