@@ -57,16 +57,3 @@ export const updateProfile = async (username: string): Promise<User> => {
   const { data } = await api.post('/auth/update-profile', { username });
   return data.user;
 };
-
-export interface FeedbackData {
-  name?: string;
-  email?: string;
-  category?: string;
-  rating?: number;
-  message: string;
-}
-
-export const submitFeedback = async (payload: FeedbackData): Promise<{ success: boolean; message: string }> => {
-  const { data } = await api.post('/feedback', payload);
-  return data;
-};
