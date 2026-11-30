@@ -43,6 +43,14 @@ export const HomePage: React.FC = () => {
         </div>
 
         <div style={navActionsStyle}>
+          <a
+            href="/find11.apk"
+            download="find11.apk"
+            style={downloadNavBtnStyle}
+            title="Download Android APK directly"
+          >
+            🤖 Download APK
+          </a>
           {isInstallable && (
             <button
               onClick={installApp}
@@ -209,6 +217,21 @@ export const HomePage: React.FC = () => {
             ))}
           </div>
         )}
+
+        <div style={downloadBannerCardStyle}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <span style={{ fontSize: 32 }}>🤖</span>
+            <div>
+              <div style={{ fontWeight: 800, color: '#ECFDF5', fontSize: 16 }}>Play on Android (Direct APK)</div>
+              <div style={{ color: '#86EFAC', fontSize: 13, marginTop: 2 }}>
+                Download and install the native Android APK directly on your phone.
+              </div>
+            </div>
+          </div>
+          <a href="/find11.apk" download="find11.apk" style={downloadActionBtnStyle}>
+            Download APK (7.3 MB) ↓
+          </a>
+        </div>
 
         <div style={feedbackBannerCardStyle}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -541,5 +564,50 @@ const feedbackActionBtnStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',
+  whiteSpace: 'nowrap',
+};
+
+const downloadNavBtnStyle: React.CSSProperties = {
+  background: '#0D291C',
+  color: '#4ADE80',
+  border: '1.5px solid #22C55E',
+  borderRadius: 9,
+  padding: '8px 12px',
+  fontSize: 13,
+  fontWeight: 700,
+  textDecoration: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.25)',
+  cursor: 'pointer',
+};
+
+const downloadBannerCardStyle: React.CSSProperties = {
+  background: '#0B2418',
+  border: '2px solid #22C55E',
+  borderRadius: 16,
+  padding: '20px 24px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  flexWrap: 'wrap',
+  gap: 16,
+  boxShadow: '0 4px 16px rgba(0, 0, 0, 0.3)',
+};
+
+const downloadActionBtnStyle: React.CSSProperties = {
+  background: '#22C55E',
+  color: '#05160E',
+  border: 'none',
+  borderRadius: 10,
+  padding: '11px 22px',
+  fontSize: 14,
+  fontWeight: 800,
+  textDecoration: 'none',
+  display: 'inline-flex',
+  alignItems: 'center',
+  cursor: 'pointer',
+  boxShadow: '0 4px 12px rgba(34, 197, 94, 0.35)',
   whiteSpace: 'nowrap',
 };

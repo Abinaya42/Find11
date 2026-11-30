@@ -90,15 +90,24 @@ export const SettingsPage: React.FC = () => {
         <div style={cardStyle}>
           <h3 style={accountTitleStyle}>Install Mobile App</h3>
           <p style={accountTextStyle}>
-            Add Find 11 to your home screen for quick fullscreen access, faster loading, and a native app experience.
+            Add Find 11 to your home screen, or download the native Android APK file directly to install on your phone.
           </p>
 
-          <button
-            onClick={handleInstallClick}
-            style={feedbackBtnStyle}
-          >
-            <span>📲 {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install App' : 'Add to Home Screen'}</span>
-          </button>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
+            <button
+              onClick={handleInstallClick}
+              style={feedbackBtnStyle}
+            >
+              <span>📲 {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install PWA' : 'Add to Home Screen'}</span>
+            </button>
+            <a
+              href="/find11.apk"
+              download="find11.apk"
+              style={downloadApkBtnStyle}
+            >
+              <span>🤖 Download Android APK (.apk)</span>
+            </a>
+          </div>
         </div>
 
         <div style={cardStyle}>
@@ -264,4 +273,20 @@ const feedbackBtnStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: 8,
   cursor: 'pointer',
+};
+
+const downloadApkBtnStyle: React.CSSProperties = {
+  background: '#22C55E',
+  color: '#05160E',
+  border: 'none',
+  borderRadius: 10,
+  padding: '10px 18px',
+  fontSize: 14,
+  fontWeight: 700,
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 8,
+  textDecoration: 'none',
+  cursor: 'pointer',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
 };
