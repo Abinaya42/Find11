@@ -7,6 +7,7 @@ import { auth } from '../lib/firebase';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { StrokeData, GuessMessage } from '../types';
 import { notifyTop } from '../stores/notificationStore';
+import { audioService } from '../services/audio';
 import toast from 'react-hot-toast';
 
 const WORD_CARD_BG = ['#14452E', '#103322', '#0D291C'];
@@ -27,7 +28,34 @@ export const GamePage: React.FC = () => {
   const [guess, setGuess] = useState('');
   const [roundEndData, setRoundEndData] = useState<any>(null);
   const [gameEndData, setGameEndData] = useState<any>(null);
+  const [musicOn, setMusicOn] = useState(() => audioService.isMusicEnabled());
   const socketRef = useRef(false);
+
+  useEffect(() => {
+    // Start background music during active gameplay
+    audioService.startGameplayMusic();
+
+    const handleMusicChanged = (e: any) => {
+      if (typeof e.detail?.enabled === 'boolean') {
+        setMusicOn(e.detail.enabled);
+      }
+    };
+    window.addEventListener('find11:music_changed', handleMusicChanged);
+
+    return () => {
+      window.removeEventListener('find11:music_changed', handleMusicChanged);
+      audioService.stopGameplayMusic();
+    };
+  }, []);
+
+  const handleToggleMusic = () => {
+    const nextVal = !musicOn;
+    setMusicOn(nextVal);
+    audioService.setMusicEnabled(nextVal);
+    toast.success(nextVal ? 'Game Music: ON' : 'Game Music: OFF', {
+      icon: nextVal ? '🎵' : '🔇',
+    });
+  };
 
   useEffect(() => {
     if (!user || !code || socketRef.current) return;
@@ -412,6 +440,17 @@ export const GamePage: React.FC = () => {
           </svg>
           <span>{isArtist ? 'Your turn to draw' : `${artist?.username || 'Artist'} is drawing`}</span>
         </div>
+
+        {/* In-Game Background Music Quick Toggle */}
+        <button
+          type="button"
+          onClick={handleToggleMusic}
+          style={musicHudBtnStyle(musicOn)}
+          title={musicOn ? 'Mute Game Music (Currently ON)' : 'Unmute Game Music (Currently OFF)'}
+          aria-label="Toggle Game Music"
+        >
+          {musicOn ? '🎵' : '🔇'}
+        </button>
       </header>
 
       <div style={arenaBodyStyle}>
@@ -768,3 +807,19 @@ const artistBannerStyle: React.CSSProperties = {
   fontWeight: 700,
   fontSize: 13,
 };
+
+const musicHudBtnStyle = (enabled: boolean): React.CSSProperties => ({
+  background: enabled ? '#F0FDF4' : '#F8FAF9',
+  border: enabled ? '1.5px solid #22C55E' : '1.5px solid #CBD5E1',
+  color: enabled ? '#15803D' : '#64748B',
+  width: 36,
+  height: 36,
+  borderRadius: 10,
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: 16,
+  cursor: 'pointer',
+  transition: 'all 0.15s ease',
+  flexShrink: 0,
+});

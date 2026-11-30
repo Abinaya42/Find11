@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { updateProfile } from '../services/api';
+import { audioService } from '../services/audio';
 import { AppLayout } from '../components/AppLayout';
 import toast from 'react-hot-toast';
 
@@ -24,7 +25,7 @@ export const SettingsPage: React.FC = () => {
   const toggleMusic = () => {
     const nextVal = !musicEnabled;
     setMusicEnabled(nextVal);
-    localStorage.setItem('find11_music_enabled', String(nextVal));
+    audioService.setMusicEnabled(nextVal);
     toast.success(nextVal ? 'Game Music: ON' : 'Game Music: OFF', {
       icon: nextVal ? '🎵' : '🔇',
     });
