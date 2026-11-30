@@ -1,21 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { updateProfile } from '../services/api';
-import { usePWAInstall } from '../hooks/usePWAInstall';
 import { AppLayout } from '../components/AppLayout';
 import toast from 'react-hot-toast';
 
 export const SettingsPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, logout, setUser } = useAuthStore();
-  const { isInstallable, isInstalled, installApp } = usePWAInstall();
-  const [username, setUsername] = useState(user?.username || '');
+  const [nickname, setNickname] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(() => {
     const saved = localStorage.getItem('find11_music_enabled');
     return saved !== null ? saved === 'true' : true;
   });
+
+  useEffect(() => {
+    if (user?.username) {
+      setNickname(user.username);
+    }
+  }, [user?.username]);
 
   const toggleMusic = () => {
     const nextVal = !musicEnabled;
@@ -26,66 +30,78 @@ export const SettingsPage: React.FC = () => {
     });
   };
 
-  const handleInstallClick = async () => {
-    if (isInstalled) {
-      toast.success('Find 11 is already installed on your device!');
+  const saveNickname = async () => {
+    const cleanNick = nickname.trim();
+    if (!cleanNick || cleanNick.length < 3) {
+      toast.error('Nickname must be at least 3 characters');
       return;
     }
-    if (isInstallable) {
-      const ok = await installApp();
-      if (ok) toast.success('App installed successfully!');
-    } else {
-      toast('On iOS Safari: Tap Share (📤) → "Add to Home Screen". On Chrome: Tap menu (⋮) → "Install app".', {
-        duration: 5000,
-        icon: '📲',
-      });
-    }
-  };
-
-  const saveUsername = async () => {
-    if (!username.trim() || username.length < 3) {
-      toast.error('Username must be at least 3 characters');
+    if (cleanNick.length > 20) {
+      toast.error('Nickname cannot exceed 20 characters');
       return;
     }
     setSaving(true);
     try {
-      const updated = await updateProfile(username.trim());
+      const updated = await updateProfile(cleanNick);
       setUser(updated);
-      toast.success('Username updated.');
+      toast.success('Nickname updated successfully!');
     } catch {
-      toast.error('Could not update username');
+      toast.error('Could not update nickname. Please try again.');
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
+  };
+
+  const handleSignOut = async () => {
+    await logout();
+    navigate('/login');
   };
 
   return (
     <AppLayout title="Settings" showBack>
       <div style={containerStyle}>
-        {/* 1. Display Name Section */}
+        {/* 1. Profile Overview Card */}
+        <div style={cardStyle}>
+          <div style={profileHeaderStyle}>
+            <div style={avatarStyle}>
+              {(user?.username || 'P').charAt(0).toUpperCase()}
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={profileNameRowStyle}>
+                <h2 style={profileNameStyle}>{user?.username || 'Player'}</h2>
+                <span style={activeBadgeStyle}>Active</span>
+              </div>
+              <p style={profileEmailStyle}>{user?.email || 'player@find11.com'}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Editable Nickname Under Profile */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                <circle cx="12" cy="7" r="4"></circle>
+                <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
               </svg>
             </div>
             <div>
-              <h2 style={cardTitleStyle}>Player Profile Name</h2>
-              <p style={cardSubtitleStyle}>Your in-game identity in multiplayer rooms</p>
+              <h2 style={cardTitleStyle}>Player Nickname</h2>
+              <p style={cardSubtitleStyle}>Change your in-game display name for matches</p>
             </div>
           </div>
 
-          <div style={rowStyle}>
+          <div style={nicknameFormStyle}>
             <input
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Your username"
+              type="text"
+              value={nickname}
+              onChange={(e) => setNickname(e.target.value)}
+              placeholder="Enter your nickname"
               maxLength={20}
               style={inputStyle}
             />
             <button
-              onClick={saveUsername}
+              type="button"
+              onClick={saveNickname}
               disabled={saving}
               style={{
                 ...saveBtnStyle,
@@ -93,12 +109,12 @@ export const SettingsPage: React.FC = () => {
                 cursor: saving ? 'not-allowed' : 'pointer',
               }}
             >
-              {saving ? 'Saving...' : 'Save'}
+              {saving ? 'Saving...' : 'Save Nickname'}
             </button>
           </div>
         </div>
 
-        {/* 2. Audio & Music Toggle Section */}
+        {/* 3. Game Music & Audio Toggle Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
@@ -138,26 +154,6 @@ export const SettingsPage: React.FC = () => {
           </div>
         </div>
 
-        {/* 3. PWA Mobile App Section */}
-        <div style={cardStyle}>
-          <div style={cardHeaderStyle}>
-            <div style={iconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
-                <line x1="12" y1="18" x2="12.01" y2="18"></line>
-              </svg>
-            </div>
-            <div>
-              <h2 style={cardTitleStyle}>Mobile Application</h2>
-              <p style={cardSubtitleStyle}>Install Find 11 to your mobile home screen</p>
-            </div>
-          </div>
-
-          <button onClick={handleInstallClick} style={secondaryBtnStyle}>
-            {isInstalled ? 'App Installed ✓' : isInstallable ? 'Install Mobile App' : 'Add to Home Screen'}
-          </button>
-        </div>
-
         {/* 4. Account & Sign Out Section */}
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
@@ -177,7 +173,7 @@ export const SettingsPage: React.FC = () => {
           </div>
 
           <button
-            onClick={() => logout().then(() => navigate('/login'))}
+            onClick={handleSignOut}
             style={logoutBtnStyle}
           >
             Sign Out of Find 11
@@ -206,6 +202,57 @@ const cardStyle: React.CSSProperties = {
   gap: 16,
 };
 
+const profileHeaderStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 14,
+};
+
+const avatarStyle: React.CSSProperties = {
+  width: 52,
+  height: 52,
+  borderRadius: 14,
+  background: '#DCFCE7',
+  color: '#15803D',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  fontSize: 22,
+  fontWeight: 800,
+  border: '1.5px solid #86EFAC',
+  flexShrink: 0,
+};
+
+const profileNameRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+};
+
+const profileNameStyle: React.CSSProperties = {
+  fontSize: 18,
+  fontWeight: 800,
+  color: '#0F291E',
+  margin: 0,
+};
+
+const activeBadgeStyle: React.CSSProperties = {
+  background: '#DCFCE7',
+  color: '#15803D',
+  fontSize: 11,
+  fontWeight: 700,
+  padding: '2px 8px',
+  borderRadius: 6,
+  border: '1px solid #86EFAC',
+};
+
+const profileEmailStyle: React.CSSProperties = {
+  fontSize: 13,
+  color: '#64748B',
+  margin: '4px 0 0',
+  wordBreak: 'break-all',
+};
+
 const cardHeaderStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -228,62 +275,67 @@ const cardTitleStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 800,
   color: '#0F291E',
-  lineHeight: 1.2,
+  margin: 0,
 };
 
 const cardSubtitleStyle: React.CSSProperties = {
   fontSize: 13,
   color: '#64748B',
   marginTop: 2,
+  margin: '2px 0 0',
 };
 
-const rowStyle: React.CSSProperties = {
+const nicknameFormStyle: React.CSSProperties = {
   display: 'flex',
   gap: 10,
+  flexDirection: 'row',
+  flexWrap: 'wrap',
 };
 
 const inputStyle: React.CSSProperties = {
-  flex: 1,
+  flex: '1 1 200px',
   height: 44,
   borderRadius: 10,
   border: '1.5px solid #CBD5E1',
   background: '#F8FAF9',
   padding: '0 14px',
   fontSize: 14,
-  fontWeight: 600,
   color: '#0F291E',
   outline: 'none',
+  boxSizing: 'border-box',
 };
 
 const saveBtnStyle: React.CSSProperties = {
-  padding: '0 20px',
   height: 44,
+  padding: '0 18px',
   borderRadius: 10,
   border: 'none',
+  color: '#FFFFFF',
   fontSize: 14,
   fontWeight: 700,
-  color: '#FFFFFF',
-  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
+  cursor: 'pointer',
+  transition: 'all 0.15s ease',
+  whiteSpace: 'nowrap',
 };
 
 const musicControlRowStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '12px 14px',
+  padding: '14px 16px',
   background: '#F8FAF9',
   borderRadius: 12,
   border: '1px solid #E2E8F0',
+  gap: 12,
 };
 
 const musicInfoWrapStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
-  gap: 2,
+  gap: 4,
 };
 
 const musicStateBadgeStyle = (enabled: boolean): React.CSSProperties => ({
-  display: 'inline-block',
   fontSize: 13,
   fontWeight: 800,
   color: enabled ? '#15803D' : '#64748B',
@@ -295,15 +347,16 @@ const musicDescStyle: React.CSSProperties = {
 };
 
 const toggleTrackStyle = (enabled: boolean): React.CSSProperties => ({
-  width: 52,
+  width: 50,
   height: 28,
   borderRadius: 14,
   background: enabled ? '#22C55E' : '#CBD5E1',
-  border: 'none',
-  padding: 2,
-  cursor: 'pointer',
   position: 'relative',
+  border: 'none',
+  cursor: 'pointer',
+  padding: 2,
   transition: 'background-color 0.2s ease',
+  flexShrink: 0,
 });
 
 const toggleThumbStyle = (enabled: boolean): React.CSSProperties => ({
@@ -311,39 +364,20 @@ const toggleThumbStyle = (enabled: boolean): React.CSSProperties => ({
   height: 24,
   borderRadius: '50%',
   background: '#FFFFFF',
-  boxShadow: '0 2px 4px rgba(0, 0, 0, 0.2)',
-  position: 'absolute',
-  top: 2,
-  left: enabled ? 26 : 2,
-  transition: 'left 0.2s ease',
+  boxShadow: '0 2px 4px rgba(0,0,0,0.18)',
+  transform: enabled ? 'translateX(22px)' : 'translateX(0)',
+  transition: 'transform 0.2s ease',
 });
-
-const secondaryBtnStyle: React.CSSProperties = {
-  width: '100%',
-  height: 44,
-  borderRadius: 10,
-  background: '#F0FDF4',
-  border: '1.5px solid #22C55E',
-  color: '#15803D',
-  fontSize: 14,
-  fontWeight: 700,
-  cursor: 'pointer',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
 
 const logoutBtnStyle: React.CSSProperties = {
   width: '100%',
   height: 44,
   borderRadius: 10,
-  background: '#FEE2E2',
-  border: '1px solid #FCA5A5',
-  color: '#B91C1C',
+  background: '#FFF1F2',
+  border: '1.5px solid #FECDD3',
+  color: '#BE123C',
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
+  transition: 'all 0.15s ease',
 };

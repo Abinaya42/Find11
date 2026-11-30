@@ -1,210 +1,91 @@
-import React, { useState, useEffect } from 'react';
-import { useAuthStore } from '../stores/authStore';
-import { submitFeedback } from '../services/api';
+import React from 'react';
 import { AppLayout } from '../components/AppLayout';
 
-const CATEGORIES = [
-  'Game Experience',
-  'Bug Report',
-  'Feature Request',
-  'UI/UX Design',
-  'General Feedback',
-];
-
 export const FeedbackPage: React.FC = () => {
-  const { user } = useAuthStore();
-  const [name, setName] = useState(user?.username || '');
-  const [email, setEmail] = useState(user?.email || '');
-  const [category, setCategory] = useState<string>(CATEGORIES[0]);
-  const [isAccordionOpen, setIsAccordionOpen] = useState(false);
-  const [message, setMessage] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const contactEmail = 'abinayamurugan5275@gmail.com';
 
-  useEffect(() => {
-    if (user?.username) setName(user.username);
-    if (user?.email) setEmail(user.email);
-  }, [user]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim()) {
-      setError('Please enter your feedback message.');
-      return;
-    }
-
-    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setError('Please enter a valid email address.');
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      await submitFeedback({
-        name: name.trim() || user?.username || 'Player',
-        email: email.trim() || user?.email || undefined,
-        category,
-        message: message.trim(),
-      });
-      setSubmitted(true);
-    } catch (err: any) {
-      const errMsg =
-        err?.response?.data?.error ||
-        err?.message ||
-        'Unable to send feedback. Please check your connection and try again.';
-      setError(errMsg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleSelectCategory = (cat: string) => {
-    setCategory(cat);
-    setIsAccordionOpen(false);
-  };
-
-  const resetForm = () => {
-    setMessage('');
-    setSubmitted(false);
-    setError(null);
+  const handleSendEmail = () => {
+    window.location.href = `mailto:${contactEmail}?subject=${encodeURIComponent('Find 11 - Player Feedback & Suggestions')}`;
   };
 
   return (
-    <AppLayout title="Feedback" showBack>
+    <AppLayout title="Feedback" showBack={false}>
       <div style={containerStyle}>
+        {/* Header Hero Card */}
         <div style={cardStyle}>
-          {submitted ? (
-            <div style={successContainerStyle}>
-              <div style={successIconBadgeStyle}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </div>
-              <h2 style={successTitleStyle}>Feedback Submitted</h2>
-              <p style={successMessageStyle}>
-                Thank you for helping us improve Find 11. Your feedback regarding{' '}
-                <strong>{category}</strong> has been received.
-              </p>
-              <button onClick={resetForm} style={sendAnotherBtnStyle}>
-                Send Another Response
-              </button>
+          <div style={headerRowStyle}>
+            <div style={iconBadgeStyle}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} style={formStyle}>
-              {/* Expandable Category Accordion Section */}
-              <div style={accordionContainerStyle}>
-                <label style={labelStyle}>Feedback Category</label>
-                
-                {/* Tappable Accordion Header */}
-                <button
-                  type="button"
-                  onClick={() => setIsAccordionOpen((prev) => !prev)}
-                  style={accordionHeaderBtnStyle}
-                  aria-expanded={isAccordionOpen}
-                >
-                  <div style={accordionLeftStyle}>
-                    <span style={accordionSelectedBadgeStyle}>{category}</span>
-                    <span style={accordionPromptStyle}>Tap to change</span>
-                  </div>
+            <div>
+              <h1 style={titleStyle}>Feedback &amp; Support</h1>
+              <p style={subtitleStyle}>Direct developer support for Find 11 players</p>
+            </div>
+          </div>
 
-                  <div style={chevronWrapStyle}>
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#15803D"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      style={{
-                        transform: isAccordionOpen ? 'rotate(180deg)' : 'rotate(0deg)',
-                        transition: 'transform 0.2s ease',
-                      }}
-                    >
-                      <polyline points="6 9 12 15 18 9"></polyline>
-                    </svg>
-                  </div>
-                </button>
+          <p style={descriptionStyle}>
+            We build Find 11 for our players! If you have suggestions for new features, game mode ideas, or need assistance, connect with our development team directly.
+          </p>
+        </div>
 
-                {/* Expandable Options List (Opens inline directly underneath) */}
-                {isAccordionOpen && (
-                  <div style={accordionOptionsListStyle}>
-                    {CATEGORIES.map((cat) => {
-                      const isSelected = category === cat;
-                      return (
-                        <button
-                          key={cat}
-                          type="button"
-                          onClick={() => handleSelectCategory(cat)}
-                          style={{
-                            ...accordionOptionItemStyle,
-                            background: isSelected ? '#F0FDF4' : '#FFFFFF',
-                            color: isSelected ? '#15803D' : '#334155',
-                            fontWeight: isSelected ? 700 : 500,
-                          }}
-                        >
-                          <span>{cat}</span>
-                          {isSelected && (
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                              <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+        {/* Direct Email Support Card */}
+        <div style={cardStyle}>
+          <div style={sectionTitleRowStyle}>
+            <div style={miniBadgeStyle}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </div>
+            <div>
+              <h2 style={sectionHeadingStyle}>Direct Developer Email</h2>
+              <p style={sectionSubStyle}>Get in touch directly with our creator</p>
+            </div>
+          </div>
 
-              {/* Message Input */}
+          <div style={emailBoxStyle}>
+            <span style={emailTextStyle}>{contactEmail}</span>
+          </div>
+
+          <button onClick={handleSendEmail} style={mailBtnStyle}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            Send Email
+          </button>
+        </div>
+
+        {/* Helpful Tips Card */}
+        <div style={cardStyle}>
+          <h2 style={sectionHeadingStyle}>Quick Help &amp; Updates</h2>
+          <div style={tipsListStyle}>
+            <div style={tipItemStyle}>
+              <span style={tipDotStyle}>✓</span>
               <div>
-                <label style={labelStyle}>Feedback Message</label>
-                <textarea
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share your thoughts, suggestions, or report any issue..."
-                  rows={5}
-                  style={textareaStyle}
-                  required
-                />
+                <strong style={tipTitleStyle}>Fast Response</strong>
+                <p style={tipDescStyle}>We review every message and reply within 24–48 hours.</p>
               </div>
+            </div>
 
-              {/* Optional Contact Details */}
-              <div style={twoColRowStyle}>
-                <div style={{ flex: 1 }}>
-                  <label style={labelSubtleStyle}>Name (Optional)</label>
-                  <input
-                    type="text"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    style={inputStyle}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <label style={labelSubtleStyle}>Email (Optional)</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="email@example.com"
-                    style={inputStyle}
-                  />
-                </div>
+            <div style={tipItemStyle}>
+              <span style={tipDotStyle}>✓</span>
+              <div>
+                <strong style={tipTitleStyle}>Feature Requests</strong>
+                <p style={tipDescStyle}>Share ideas for new drawing tools, words, or room settings.</p>
               </div>
+            </div>
 
-              {error && <div style={errorBoxStyle}>{error}</div>}
-
-              {/* Submit Button */}
-              <button type="submit" disabled={loading} style={submitBtnStyle}>
-                {loading ? 'Submitting Feedback...' : 'Submit Feedback'}
-              </button>
-            </form>
-          )}
+            <div style={tipItemStyle}>
+              <span style={tipDotStyle}>✓</span>
+              <div>
+                <strong style={tipTitleStyle}>Bug Reports</strong>
+                <p style={tipDescStyle}>Include your room code or device details so we can fix it quickly.</p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </AppLayout>
@@ -224,204 +105,155 @@ const cardStyle: React.CSSProperties = {
   padding: '20px 18px',
   border: '1px solid #E2E8F0',
   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
-};
-
-const formStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
   gap: 16,
 };
 
-const labelStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 14,
-  fontWeight: 700,
-  color: '#0F291E',
-  marginBottom: 8,
-};
-
-const labelSubtleStyle: React.CSSProperties = {
-  display: 'block',
-  fontSize: 12,
-  fontWeight: 600,
-  color: '#64748B',
-  marginBottom: 6,
-};
-
-const accordionContainerStyle: React.CSSProperties = {
+const headerRowStyle: React.CSSProperties = {
   display: 'flex',
-  flexDirection: 'column',
+  alignItems: 'center',
+  gap: 14,
 };
 
-const accordionHeaderBtnStyle: React.CSSProperties = {
-  width: '100%',
-  minHeight: 46,
+const iconBadgeStyle: React.CSSProperties = {
+  width: 46,
+  height: 46,
   borderRadius: 12,
-  border: '1.5px solid #BBF7D0',
-  background: '#F8FAF9',
-  padding: '8px 14px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  cursor: 'pointer',
-  transition: 'border-color 0.15s ease',
-};
-
-const accordionLeftStyle: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 10,
-  flexWrap: 'wrap',
-};
-
-const accordionSelectedBadgeStyle: React.CSSProperties = {
-  background: '#DCFCE7',
-  color: '#15803D',
-  fontSize: 13,
-  fontWeight: 700,
-  padding: '4px 10px',
-  borderRadius: 8,
-  border: '1px solid #86EFAC',
-};
-
-const accordionPromptStyle: React.CSSProperties = {
-  fontSize: 12,
-  color: '#64748B',
-  fontWeight: 500,
-};
-
-const chevronWrapStyle: React.CSSProperties = {
+  background: '#F0FDF4',
+  border: '1px solid #DCFCE7',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  flexShrink: 0,
 };
 
-const accordionOptionsListStyle: React.CSSProperties = {
-  marginTop: 6,
-  background: '#FFFFFF',
-  border: '1.5px solid #DCFCE7',
-  borderRadius: 12,
-  padding: 6,
-  display: 'flex',
-  flexDirection: 'column',
-  gap: 4,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
+const titleStyle: React.CSSProperties = {
+  fontSize: 20,
+  fontWeight: 800,
+  color: '#0F291E',
+  margin: 0,
 };
 
-const accordionOptionItemStyle: React.CSSProperties = {
-  width: '100%',
-  padding: '10px 14px',
-  borderRadius: 8,
-  border: 'none',
+const subtitleStyle: React.CSSProperties = {
   fontSize: 13,
-  textAlign: 'left',
-  cursor: 'pointer',
+  color: '#64748B',
+  margin: '2px 0 0',
+};
+
+const descriptionStyle: React.CSSProperties = {
+  fontSize: 14,
+  color: '#475569',
+  lineHeight: 1.55,
+  margin: 0,
+};
+
+const sectionTitleRowStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  transition: 'background-color 0.15s ease',
-};
-
-const textareaStyle: React.CSSProperties = {
-  width: '100%',
-  borderRadius: 12,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
-  padding: '12px 14px',
-  fontSize: 14,
-  color: '#0F291E',
-  outline: 'none',
-  fontFamily: 'inherit',
-  resize: 'vertical',
-  lineHeight: 1.5,
-  boxSizing: 'border-box',
-};
-
-const twoColRowStyle: React.CSSProperties = {
-  display: 'flex',
   gap: 12,
 };
 
-const inputStyle: React.CSSProperties = {
-  width: '100%',
-  height: 42,
+const miniBadgeStyle: React.CSSProperties = {
+  width: 36,
+  height: 36,
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
-  padding: '0 12px',
-  fontSize: 13,
-  color: '#0F291E',
-  outline: 'none',
-  boxSizing: 'border-box',
+  background: '#F0FDF4',
+  border: '1px solid #DCFCE7',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
 };
 
-const submitBtnStyle: React.CSSProperties = {
+const sectionHeadingStyle: React.CSSProperties = {
+  fontSize: 16,
+  fontWeight: 800,
+  color: '#0F291E',
+  margin: 0,
+};
+
+const sectionSubStyle: React.CSSProperties = {
+  fontSize: 12,
+  color: '#64748B',
+  margin: '2px 0 0',
+};
+
+const emailBoxStyle: React.CSSProperties = {
+  background: '#F8FAF9',
+  border: '1.5px solid #E2E8F0',
+  borderRadius: 12,
+  padding: '14px 16px',
+  textAlign: 'center',
+};
+
+const emailTextStyle: React.CSSProperties = {
+  fontSize: 14,
+  fontWeight: 700,
+  color: '#15803D',
+  letterSpacing: '0.2px',
+  wordBreak: 'break-all',
+};
+
+const mailBtnStyle: React.CSSProperties = {
   width: '100%',
-  height: 48,
+  height: 46,
   borderRadius: 12,
   background: '#22C55E',
   color: '#FFFFFF',
   border: 'none',
   fontSize: 15,
-  fontWeight: 700,
+  fontWeight: 800,
   cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.3)',
-  marginTop: 4,
+  gap: 8,
+  boxShadow: '0 4px 14px rgba(34, 197, 94, 0.25)',
+  transition: 'all 0.15s ease',
 };
 
-const errorBoxStyle: React.CSSProperties = {
-  background: '#FEE2E2',
-  border: '1px solid #FCA5A5',
-  color: '#B91C1C',
-  padding: '10px 14px',
-  borderRadius: 10,
-  fontSize: 13,
-  fontWeight: 600,
-};
-
-const successContainerStyle: React.CSSProperties = {
-  textAlign: 'center',
-  padding: '32px 16px',
+const tipsListStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
-  alignItems: 'center',
   gap: 12,
 };
 
-const successIconBadgeStyle: React.CSSProperties = {
-  width: 56,
-  height: 56,
-  borderRadius: 16,
+const tipItemStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: 12,
+  padding: '10px 12px',
+  background: '#F8FAF9',
+  borderRadius: 10,
+  border: '1px solid #E2E8F0',
+};
+
+const tipDotStyle: React.CSSProperties = {
+  width: 20,
+  height: 20,
+  borderRadius: 6,
   background: '#DCFCE7',
+  color: '#15803D',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-};
-
-const successTitleStyle: React.CSSProperties = {
-  fontSize: 18,
+  fontSize: 12,
   fontWeight: 800,
-  color: '#0F291E',
+  flexShrink: 0,
+  marginTop: 1,
 };
 
-const successMessageStyle: React.CSSProperties = {
-  fontSize: 14,
-  color: '#475569',
-  lineHeight: 1.5,
-  maxWidth: 360,
-};
-
-const sendAnotherBtnStyle: React.CSSProperties = {
-  marginTop: 12,
-  padding: '10px 20px',
-  borderRadius: 10,
-  background: '#F0FDF4',
-  border: '1.5px solid #22C55E',
-  color: '#15803D',
-  fontSize: 14,
+const tipTitleStyle: React.CSSProperties = {
+  fontSize: 13,
   fontWeight: 700,
-  cursor: 'pointer',
+  color: '#0F291E',
+  display: 'block',
+};
+
+const tipDescStyle: React.CSSProperties = {
+  fontSize: 12,
+  color: '#64748B',
+  margin: '2px 0 0',
+  lineHeight: 1.4,
 };
