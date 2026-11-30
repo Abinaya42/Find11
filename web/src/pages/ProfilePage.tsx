@@ -1,14 +1,28 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { getUserStats } from '../services/api';
+import { getUserStats, submitFeedback } from '../services/api';
 import { GameStats } from '../types';
 import { AppLayout } from '../components/AppLayout';
+import toast from 'react-hot-toast';
+
+const CATEGORIES = [
+  'Game Experience',
+  'Bug Report',
+  'Feature Request',
+  'UI/UX Design',
+  'General Feedback',
+];
 
 export const ProfilePage: React.FC = () => {
-  const navigate = useNavigate();
   const { user } = useAuthStore();
   const [stats, setStats] = useState<GameStats | null>(null);
+
+  // Feedback form state
+  const [category, setCategory] = useState<string>(CATEGORIES[0]);
+  const [isCategoryOpen, setIsCategoryOpen] = useState(false);
+  const [feedbackMessage, setFeedbackMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [feedbackSuccess, setFeedbackSuccess] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -18,6 +32,30 @@ export const ProfilePage: React.FC = () => {
   }, [user]);
 
   const initials = user?.username?.slice(0, 2).toUpperCase() || 'P1';
+
+  const handleSendFeedback = async () => {
+    if (!feedbackMessage.trim()) {
+      toast.error('Please enter your feedback message');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await submitFeedback({
+        name: user?.username || 'Player',
+        email: user?.email || undefined,
+        category,
+        message: feedbackMessage.trim(),
+      });
+      setFeedbackSuccess(true);
+      setFeedbackMessage('');
+      toast.success('Thank you! Your feedback has been sent.');
+    } catch {
+      toast.error('Could not send feedback. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <AppLayout>
@@ -80,7 +118,7 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* 2. Feedback Section (Placed right below Player Statistics) */}
+        {/* 2. Feedback Section (Placed directly below Player Statistics) */}
         <div style={sectionCardStyle}>
           <div style={sectionHeaderStyle}>
             <div style={sectionIconBadgeStyle}>
@@ -98,9 +136,114 @@ export const ProfilePage: React.FC = () => {
             Have ideas for new game modes, UI improvements, or need to report an issue? Your feedback goes directly to our team.
           </p>
 
-          <button onClick={() => navigate('/feedback')} style={feedbackActionBtnStyle}>
-            Send Feedback →
-          </button>
+          {feedbackSuccess ? (
+            <div style={feedbackSuccessBoxStyle}>
+              <div style={successMiniBadgeStyle}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </div>
+              <div style={{ flex: 1 }}>
+                <strong style={{ fontSize: 13, color: '#15803D', display: 'block' }}>Feedback Sent Successfully</strong>
+                <p style={{ fontSize: 12, color: '#475569', margin: '2px 0 0' }}>Thank you for helping us make Find 11 better!</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFeedbackSuccess(false)}
+                style={sendAnotherBtnStyle}
+              >
+                Send Another
+              </button>
+            </div>
+          ) : (
+            <div style={feedbackFormWrapStyle}>
+              {/* Expandable Category Accordion (Expands downward inline right below) */}
+              <div style={categoryAccordionWrapStyle}>
+                <label style={fieldLabelStyle}>Select feedback category</label>
+                <button
+                  type="button"
+                  onClick={() => setIsCategoryOpen((prev) => !prev)}
+                  style={categoryAccordionHeaderStyle}
+                  aria-expanded={isCategoryOpen}
+                >
+                  <div style={categoryBadgeRowStyle}>
+                    <span style={categoryBadgeStyle}>{category}</span>
+                    <span style={tapToChangeTextStyle}>Tap to change</span>
+                  </div>
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#15803D"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    style={{
+                      transform: isCategoryOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.2s ease',
+                    }}
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+
+                {/* Inline options list expanding downward */}
+                {isCategoryOpen && (
+                  <div style={categoryDropdownListStyle}>
+                    {CATEGORIES.map((cat) => {
+                      const isSelected = cat === category;
+                      return (
+                        <button
+                          key={cat}
+                          type="button"
+                          onClick={() => {
+                            setCategory(cat);
+                            setIsCategoryOpen(false);
+                          }}
+                          style={{
+                            ...categoryOptionBtnStyle,
+                            background: isSelected ? '#F0FDF4' : 'transparent',
+                            color: isSelected ? '#15803D' : '#0F291E',
+                            fontWeight: isSelected ? 700 : 500,
+                          }}
+                        >
+                          <span>{cat}</span>
+                          {isSelected && <span>✓</span>}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Feedback Textarea */}
+              <div>
+                <label style={fieldLabelStyle}>Your Feedback</label>
+                <textarea
+                  rows={3}
+                  value={feedbackMessage}
+                  onChange={(e) => setFeedbackMessage(e.target.value)}
+                  placeholder="Tell us what you think, report bugs, or share multiplayer ideas..."
+                  style={feedbackTextareaStyle}
+                />
+              </div>
+
+              {/* Submit Feedback Action */}
+              <button
+                type="button"
+                onClick={handleSendFeedback}
+                disabled={submitting || !feedbackMessage.trim()}
+                style={{
+                  ...feedbackSubmitBtnStyle,
+                  background: submitting || !feedbackMessage.trim() ? '#86EFAC' : '#22C55E',
+                  cursor: submitting || !feedbackMessage.trim() ? 'not-allowed' : 'pointer',
+                }}
+              >
+                {submitting ? 'Sending Feedback...' : 'Send Feedback →'}
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </AppLayout>
@@ -293,18 +436,140 @@ const feedbackTextStyle: React.CSSProperties = {
   margin: 0,
 };
 
-const feedbackActionBtnStyle: React.CSSProperties = {
-  width: '100%',
-  height: 44,
-  borderRadius: 12,
-  background: '#F0FDF4',
-  border: '1.5px solid #22C55E',
-  color: '#15803D',
-  fontSize: 14,
+const feedbackFormWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 12,
+};
+
+const categoryAccordionWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+};
+
+const fieldLabelStyle: React.CSSProperties = {
+  display: 'block',
+  fontSize: 12,
   fontWeight: 700,
+  color: '#0F291E',
+  marginBottom: 6,
+};
+
+const categoryAccordionHeaderStyle: React.CSSProperties = {
+  width: '100%',
+  minHeight: 44,
+  borderRadius: 10,
+  border: '1.5px solid #BBF7D0',
+  background: '#F8FAF9',
+  padding: '6px 12px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  cursor: 'pointer',
+  transition: 'border-color 0.15s ease',
+};
+
+const categoryBadgeRowStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+};
+
+const categoryBadgeStyle: React.CSSProperties = {
+  background: '#DCFCE7',
+  color: '#15803D',
+  fontSize: 12,
+  fontWeight: 700,
+  padding: '3px 8px',
+  borderRadius: 6,
+  border: '1px solid #86EFAC',
+};
+
+const tapToChangeTextStyle: React.CSSProperties = {
+  fontSize: 12,
+  color: '#64748B',
+};
+
+const categoryDropdownListStyle: React.CSSProperties = {
+  marginTop: 6,
+  background: '#FFFFFF',
+  border: '1.5px solid #DCFCE7',
+  borderRadius: 10,
+  padding: 4,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 2,
+  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
+};
+
+const categoryOptionBtnStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '8px 12px',
+  borderRadius: 6,
+  border: 'none',
+  fontSize: 13,
+  textAlign: 'left',
   cursor: 'pointer',
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'center',
+  justifyContent: 'space-between',
+  transition: 'background-color 0.15s ease',
+};
+
+const feedbackTextareaStyle: React.CSSProperties = {
+  width: '100%',
+  borderRadius: 10,
+  border: '1.5px solid #CBD5E1',
+  background: '#F8FAF9',
+  padding: '10px 12px',
+  fontSize: 13,
+  color: '#0F291E',
+  outline: 'none',
+  fontFamily: 'inherit',
+  resize: 'vertical',
+  lineHeight: 1.5,
+  boxSizing: 'border-box',
+};
+
+const feedbackSubmitBtnStyle: React.CSSProperties = {
+  width: '100%',
+  height: 44,
+  borderRadius: 10,
+  border: 'none',
+  color: '#FFFFFF',
+  fontSize: 14,
+  fontWeight: 700,
   transition: 'all 0.15s ease',
+};
+
+const feedbackSuccessBoxStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 12,
+  background: '#F0FDF4',
+  border: '1.5px solid #86EFAC',
+  borderRadius: 12,
+  padding: '12px 14px',
+};
+
+const successMiniBadgeStyle: React.CSSProperties = {
+  width: 32,
+  height: 32,
+  borderRadius: 8,
+  background: '#DCFCE7',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  flexShrink: 0,
+};
+
+const sendAnotherBtnStyle: React.CSSProperties = {
+  padding: '6px 12px',
+  borderRadius: 8,
+  background: '#FFFFFF',
+  border: '1px solid #86EFAC',
+  color: '#15803D',
+  fontSize: 12,
+  fontWeight: 700,
+  cursor: 'pointer',
 };
