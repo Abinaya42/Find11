@@ -3,19 +3,24 @@ import { useAuthStore } from '../stores/authStore';
 import { getUserStats, submitFeedback } from '../services/api';
 import { GameStats } from '../types';
 import { AppLayout } from '../components/AppLayout';
+import { notifyTop } from '../stores/notificationStore';
 import toast from 'react-hot-toast';
 
 const CATEGORIES = [
-  'Game Experience',
   'Bug Report',
   'Feature Request',
-  'UI/UX Design',
+  'Account / Login',
+  'Live Sync',
   'General Feedback',
 ];
 
 export const ProfilePage: React.FC = () => {
   const { user } = useAuthStore();
   const [stats, setStats] = useState<GameStats | null>(null);
+  const [lastSynced, setLastSynced] = useState<string>(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  );
+  const [syncing, setSyncing] = useState<boolean>(false);
 
   // Feedback form state
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
@@ -33,6 +38,32 @@ export const ProfilePage: React.FC = () => {
 
   const initials = user?.username?.slice(0, 2).toUpperCase() || 'P1';
 
+  const handleSyncNow = async () => {
+    if (!user || syncing) return;
+    setSyncing(true);
+    try {
+      const refreshedStats = await getUserStats(user.id);
+      setStats(refreshedStats);
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setLastSynced(timeStr);
+
+      // Trigger transient mobile notification alert
+      notifyTop({
+        type: 'live',
+        badge: '🟢 LIVE SYNC',
+        title: 'Player Statistics Synced',
+        message: `Synced with live ledger at ${timeStr}. All match records updated.`,
+        duration: 4000,
+      });
+
+      toast.success('Statistics synced with live server');
+    } catch {
+      toast.error('Could not sync player statistics');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   const handleSendFeedback = async () => {
     if (!feedbackMessage.trim()) {
       toast.error('Please enter your feedback message');
@@ -49,6 +80,16 @@ export const ProfilePage: React.FC = () => {
       });
       setFeedbackSuccess(true);
       setFeedbackMessage('');
+
+      // Trigger transient confirmation notification
+      notifyTop({
+        type: 'success',
+        badge: '📨 FEEDBACK SENT',
+        title: 'Feedback Received',
+        message: `Your feedback regarding "${category}" has been sent to our team.`,
+        duration: 4000,
+      });
+
       toast.success('Thank you! Your feedback has been sent.');
     } catch {
       toast.error('Could not send feedback. Please try again.');
@@ -81,20 +122,56 @@ export const ProfilePage: React.FC = () => {
           </div>
         </div>
 
-        {/* 1. Player Statistics Section */}
+        {/* 1. Player Statistics Section (Manual Ledger Grid with Sync) */}
         <div style={sectionCardStyle}>
-          <div style={sectionHeaderStyle}>
-            <div style={sectionIconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 20V10M12 20V4M6 20v-4" />
-              </svg>
+          <div style={statsHeaderWrapStyle}>
+            <div style={sectionHeaderLeftStyle}>
+              <div style={sectionIconBadgeStyle}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M18 20V10M12 20V4M6 20v-4" />
+                </svg>
+              </div>
+              <div>
+                <h2 style={sectionTitleStyle}>Player Statistics</h2>
+                <p style={sectionSubtitleStyle}>Your performance in multiplayer matches</p>
+              </div>
             </div>
-            <div>
-              <h2 style={sectionTitleStyle}>Player Statistics</h2>
-              <p style={sectionSubtitleStyle}>Your performance in multiplayer matches</p>
+
+            {/* Manual Sync Ledger Control */}
+            <div style={syncControlWrapStyle}>
+              <span style={lastSyncedTextStyle}>Last synced: {lastSynced}</span>
+              <button
+                type="button"
+                onClick={handleSyncNow}
+                disabled={syncing}
+                style={{
+                  ...syncBtnStyle,
+                  opacity: syncing ? 0.7 : 1,
+                  cursor: syncing ? 'not-allowed' : 'pointer',
+                }}
+                title="Sync player statistics with live server"
+              >
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#15803D"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  style={{
+                    animation: syncing ? 'spin 1s linear infinite' : 'none',
+                  }}
+                >
+                  <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67" />
+                </svg>
+                {syncing ? 'Syncing...' : 'Sync Now'}
+              </button>
             </div>
           </div>
 
+          {/* Ledger Grid with Tabular Figures */}
           <div style={statsGridStyle}>
             <div style={statBoxStyle}>
               <span style={statNumberStyle}>{stats ? stats.gamesPlayed : 0}</span>
@@ -122,7 +199,7 @@ export const ProfilePage: React.FC = () => {
         <div style={sectionCardStyle}>
           <div style={sectionHeaderStyle}>
             <div style={sectionIconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
@@ -240,7 +317,7 @@ export const ProfilePage: React.FC = () => {
                   cursor: submitting || !feedbackMessage.trim() ? 'not-allowed' : 'pointer',
                 }}
               >
-                {submitting ? 'Sending Feedback...' : 'Send Feedback →'}
+                {submitting ? 'Submitting...' : 'Submit Feedback →'}
               </button>
             </div>
           )}
@@ -250,7 +327,7 @@ export const ProfilePage: React.FC = () => {
   );
 };
 
-// ── Styles (White & Light Green Theme) ───────────────────────────────────────
+// ── Styles (Social Synce White & Light Green Ledger Theme) ───────────────────
 const containerStyle: React.CSSProperties = {
   display: 'flex',
   flexDirection: 'column',
@@ -277,7 +354,7 @@ const avatarBadgeStyle: React.CSSProperties = {
   height: 58,
   borderRadius: 16,
   background: '#DCFCE7',
-  border: '2px solid #86EFAC',
+  border: '1.5px solid #86EFAC',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -368,6 +445,20 @@ const sectionCardStyle: React.CSSProperties = {
   gap: 14,
 };
 
+const statsHeaderWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'flex-start',
+  justifyContent: 'space-between',
+  gap: 12,
+  flexWrap: 'wrap',
+};
+
+const sectionHeaderLeftStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 12,
+};
+
 const sectionHeaderStyle: React.CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -399,6 +490,34 @@ const sectionSubtitleStyle: React.CSSProperties = {
   marginTop: 2,
 };
 
+const syncControlWrapStyle: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 8,
+  flexWrap: 'wrap',
+};
+
+const lastSyncedTextStyle: React.CSSProperties = {
+  fontSize: 11,
+  color: '#64748B',
+  fontWeight: 600,
+  fontVariantNumeric: 'tabular-nums',
+};
+
+const syncBtnStyle: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  background: '#F0FDF4',
+  border: '1px solid #86EFAC',
+  color: '#15803D',
+  borderRadius: 8,
+  padding: '4px 10px',
+  fontSize: 11,
+  fontWeight: 700,
+  transition: 'all 0.15s ease',
+};
+
 const statsGridStyle: React.CSSProperties = {
   display: 'grid',
   gridTemplateColumns: 'repeat(2, 1fr)',
@@ -420,6 +539,8 @@ const statNumberStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
   color: '#15803D',
+  fontVariantNumeric: 'tabular-nums',
+  letterSpacing: '-0.3px',
 };
 
 const statLabelStyle: React.CSSProperties = {
