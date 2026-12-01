@@ -61,8 +61,11 @@ export const getUserHistory = async (userId: string, page = 1): Promise<{ histor
   return data;
 };
 
-export const updateProfile = async (username: string): Promise<User> => {
-  const { data } = await api.post('/auth/update-profile', { username });
+export const updateProfile = async (payload: {
+  username?: string;
+  phoneNumber?: string;
+}): Promise<User> => {
+  const { data } = await api.post('/auth/update-profile', payload);
   return data.user;
 };
 

@@ -3,6 +3,7 @@ export interface User {
   firebaseUid: string;
   email: string;
   username: string;
+  phoneNumber?: string | null;
   avatar?: string;
   createdAt: string;
 }

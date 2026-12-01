@@ -82,7 +82,7 @@ export const LeaderboardPage: React.FC = () => {
             </svg>
           </div>
           <div>
-            <h1 style={summaryTitleStyle}>Global Rankings</h1>
+            <h1 style={summaryTitleStyle}>Circular Ranking</h1>
             <p style={summarySubtitleStyle}>
               {currentUserEntry
                 ? `You are ranked #${currentUserEntry.rank} with ${currentUserEntry.points} pts`

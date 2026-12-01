@@ -140,9 +140,19 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 
-httpServer.listen(PORT, () => {
-  console.log(`🚀 Guess 11 server running on port ${PORT}`);
-  console.log(`   Health: http://localhost:${PORT}/health`);
+async function ensureUserPhoneColumn(): Promise<void> {
+  try {
+    await prisma.$executeRawUnsafe('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phoneNumber" TEXT;');
+  } catch (err) {
+    console.warn('Could not auto-verify users.phoneNumber column:', err);
+  }
+}
+
+ensureUserPhoneColumn().finally(() => {
+  httpServer.listen(PORT, () => {
+    console.log(`🚀 Guess 11 server running on port ${PORT}`);
+    console.log(`   Health: http://localhost:${PORT}/health`);
+  });
 });
 
 process.on('SIGTERM', async () => {

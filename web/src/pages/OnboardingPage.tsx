@@ -7,7 +7,7 @@ const slides = [
     title: 'Draw Words',
     desc: 'Pick a word and sketch it on the canvas before time runs out.',
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="13.5" cy="6.5" r="1.5" />
         <circle cx="17.5" cy="10.5" r="1.5" />
         <circle cx="8.5" cy="7.5" r="1.5" />
@@ -21,7 +21,7 @@ const slides = [
     title: 'Guess Fast',
     desc: 'Watch strokes appear in real time and type guesses to earn points.',
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" />
         <path d="M9 18h6" />
         <path d="M10 22h4" />
@@ -33,7 +33,7 @@ const slides = [
     title: 'Play Together',
     desc: 'Play with up to 11 friends in a room and climb the scoreboard.',
     icon: (
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#18181B" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
         <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
         <path d="M4 22h16" />
@@ -74,8 +74,8 @@ export const OnboardingPage: React.FC = () => {
                 width: i === slide ? 26 : 10,
                 height: 10,
                 borderRadius: 99,
-                border: i === slide ? '1px solid #18181B' : '1px solid #D4D4D8',
-                background: i === slide ? '#18181B' : '#E4E4E7',
+                border: i === slide ? '1.5px solid #22C55E' : '1.5px solid #86EFAC',
+                background: i === slide ? '#22C55E' : '#DCFCE7',
                 cursor: 'pointer',
                 padding: 0,
                 transition: 'all 0.2s ease',
@@ -91,7 +91,7 @@ export const OnboardingPage: React.FC = () => {
             onMouseLeave={() => setPrimaryHover(false)}
             style={{
               ...primaryBtnStyle,
-              background: primaryHover ? '#27272A' : '#18181B',
+              background: primaryHover ? '#4ADE80' : '#22C55E',
             }}
           >
             Next
@@ -104,7 +104,7 @@ export const OnboardingPage: React.FC = () => {
               onMouseLeave={() => setPrimaryHover(false)}
               style={{
                 ...primaryBtnStyle,
-                background: primaryHover ? '#27272A' : '#18181B',
+                background: primaryHover ? '#4ADE80' : '#22C55E',
               }}
             >
               Get Started
@@ -115,7 +115,7 @@ export const OnboardingPage: React.FC = () => {
               onMouseLeave={() => setSecondaryHover(false)}
               style={{
                 ...secondaryBtnStyle,
-                background: secondaryHover ? '#E4E4E7' : '#F4F4F5',
+                background: secondaryHover ? '#DCFCE7' : '#F0FDF4',
               }}
             >
               Sign In
@@ -129,8 +129,8 @@ export const OnboardingPage: React.FC = () => {
           onMouseLeave={() => setSkipHover(false)}
           style={{
             ...skipBtnStyle,
-            background: skipHover ? '#F4F4F5' : 'transparent',
-            color: skipHover ? '#18181B' : '#52525B',
+            background: skipHover ? '#F0FDF4' : '#FFFFFF',
+            color: skipHover ? '#1E293B' : '#22C55E',
           }}
         >
           Skip
@@ -146,7 +146,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 16,
-  backgroundColor: '#F8FAFC',
+  backgroundColor: '#FFFFFF',
 };
 
 const cardStyle: React.CSSProperties = {
@@ -155,20 +155,20 @@ const cardStyle: React.CSSProperties = {
   width: '100%',
   textAlign: 'center',
   backgroundColor: '#FFFFFF',
-  border: '1px solid #E4E4E7',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 20,
-  boxShadow: '0 4px 20px rgba(24, 24, 27, 0.06)',
+  boxShadow: '0 6px 24px rgba(34, 197, 94, 0.12)',
 };
 
 const stepTagStyle: React.CSSProperties = {
   display: 'inline-block',
-  background: '#F4F4F5',
-  border: '1px solid #D4D4D8',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '3px 12px',
   fontSize: 13,
   fontWeight: 700,
-  color: '#18181B',
+  color: '#1E293B',
   marginBottom: 14,
 };
 
@@ -177,8 +177,8 @@ const badgeStyle: React.CSSProperties = {
   height: 58,
   margin: '0 auto',
   borderRadius: 14,
-  background: '#F4F4F5',
-  border: '1px solid #E4E4E7',
+  background: '#F0FDF4',
+  border: '1.5px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -187,13 +187,13 @@ const badgeStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#18181B',
+  color: '#1E293B',
   margin: '14px 0 4px',
 };
 
 const descStyle: React.CSSProperties = {
   fontSize: 13,
-  color: '#52525B',
+  color: '#64748B',
   margin: '0 0 22px',
   lineHeight: 1.5,
 };
@@ -206,7 +206,7 @@ const dotsRowStyle: React.CSSProperties = {
 };
 
 const primaryBtnStyle: React.CSSProperties = {
-  background: '#18181B',
+  background: '#22C55E',
   color: '#FFFFFF',
   padding: '13px 20px',
   fontSize: 15,
@@ -215,7 +215,7 @@ const primaryBtnStyle: React.CSSProperties = {
   borderRadius: 12,
   border: 'none',
   cursor: 'pointer',
-  boxShadow: '0 2px 8px rgba(24, 24, 27, 0.14)',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.28)',
   transition: 'background-color 0.15s ease',
 };
 
@@ -226,27 +226,27 @@ const finalActionsStyle: React.CSSProperties = {
 };
 
 const secondaryBtnStyle: React.CSSProperties = {
-  background: '#F4F4F5',
-  color: '#27272A',
+  background: '#F0FDF4',
+  color: '#1E293B',
   padding: '12px 20px',
   fontSize: 15,
   fontWeight: 700,
   width: '100%',
   borderRadius: 12,
-  border: '1px solid #D4D4D8',
+  border: '1.5px solid #86EFAC',
   cursor: 'pointer',
   transition: 'background-color 0.15s ease',
 };
 
 const skipBtnStyle: React.CSSProperties = {
-  background: 'transparent',
-  border: '1px solid #E4E4E7',
+  background: '#FFFFFF',
+  border: '1px solid #BBF7D0',
   borderRadius: 8,
   padding: '6px 16px',
-  color: '#52525B',
+  color: '#22C55E',
   cursor: 'pointer',
   marginTop: 18,
   fontSize: 13,
-  fontWeight: 600,
+  fontWeight: 700,
   transition: 'all 0.15s ease',
 };

@@ -39,16 +39,41 @@ export function createAuthRouter(prisma: PrismaClient): Router {
   router.post('/update-profile', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       const { uid } = req.user!;
-      const { username } = req.body;
+      const { username, phoneNumber } = req.body;
 
-      if (!username || username.length < 3 || username.length > 20) {
-        res.status(400).json({ error: 'Username must be between 3 and 20 characters.' });
+      const updateData: { username?: string; phoneNumber?: string | null } = {};
+
+      if (username !== undefined) {
+        const cleanUsername = typeof username === 'string' ? username.trim() : '';
+        if (!cleanUsername || cleanUsername.length < 3 || cleanUsername.length > 20) {
+          res.status(400).json({ error: 'Username must be between 3 and 20 characters.' });
+          return;
+        }
+        updateData.username = cleanUsername;
+      }
+
+      if (phoneNumber !== undefined) {
+        const cleanPhone = typeof phoneNumber === 'string' ? phoneNumber.trim() : '';
+        if (cleanPhone === '') {
+          updateData.phoneNumber = null;
+        } else {
+          const digits = cleanPhone.replace(/\D/g, '');
+          if (!/^[+]?[\d\s()-]{7,20}$/.test(cleanPhone) || digits.length < 7 || digits.length > 15) {
+            res.status(400).json({ error: 'Enter a valid phone number (7 to 15 digits).' });
+            return;
+          }
+          updateData.phoneNumber = cleanPhone;
+        }
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        res.status(400).json({ error: 'No profile fields provided to update.' });
         return;
       }
 
       const user = await prisma.user.update({
         where: { firebaseUid: uid },
-        data: { username },
+        data: updateData,
       });
 
       res.json({ user });
