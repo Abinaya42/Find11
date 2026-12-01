@@ -68,9 +68,9 @@ function buildClient(url: string, anonKey: string): SupabaseClient {
 const initial = readInitialConfig();
 export let isSupabaseConfigured = initial.configured;
 
-let activeClient: SupabaseClient = initial.configured
+let activeClient: SupabaseClient | null = initial.configured
   ? buildClient(initial.url, initial.anonKey)
-  : buildClient('https://placeholder.supabase.co', 'placeholder-anon-key');
+  : null;
 
 let pendingInitPromise: Promise<SupabaseClient | null> | null = null;
 
@@ -94,7 +94,7 @@ export function setRuntimeSupabaseConfig(rawUrl: string, rawAnonKey: string): bo
   return true;
 }
 
-export function getSupabaseClient(): SupabaseClient {
+export function getSupabaseClient(): SupabaseClient | null {
   return activeClient;
 }
 

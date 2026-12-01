@@ -74,7 +74,7 @@ export function getSupabaseServerClient(): SupabaseClient {
   const { url, serverKey } = getSupabaseConfig();
   if (!url || !serverKey) {
     throw new Error(
-      'Supabase is not configured on the server. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY).'
+      'Supabase is not configured on the backend. Set SUPABASE_URL and SUPABASE_ANON_KEY in server/.env (or Render Environment Variables).'
     );
   }
 
