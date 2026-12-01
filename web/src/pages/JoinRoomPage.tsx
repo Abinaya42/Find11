@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { extractRoomCodeInput } from '../utils/roomCode';
 
 export const JoinRoomPage: React.FC = () => {
   const navigate = useNavigate();
@@ -40,11 +41,10 @@ export const JoinRoomPage: React.FC = () => {
             <input
               value={code}
               onChange={(e) => {
-                setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6));
+                setCode(extractRoomCodeInput(e.target.value));
                 setError('');
               }}
               placeholder="E.G. KMPWRX"
-              maxLength={6}
               onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
               style={codeInputStyle(!!error)}
               aria-label="Room code"

@@ -8,9 +8,9 @@ export function createRoomsRouter(prisma: PrismaClient): Router {
   // GET /api/rooms/:code
   router.get('/:code', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      const { code } = req.params;
+      const normalizedCode = (req.params.code || '').trim().toUpperCase();
       const room = await prisma.room.findUnique({
-        where: { code: code.toUpperCase() },
+        where: { code: normalizedCode },
         include: {
           host: { select: { id: true, username: true, email: true } },
           players: {

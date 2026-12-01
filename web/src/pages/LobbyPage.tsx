@@ -18,6 +18,7 @@ export const LobbyPage: React.FC = () => {
   const [inviteLink, setInviteLink] = useState('');
   const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [roomError, setRoomError] = useState('');
   const socketRef = useRef(false);
 
   const normalizedCode = (code || '').trim().toUpperCase();
@@ -29,7 +30,7 @@ export const LobbyPage: React.FC = () => {
     handleConfirmExit,
     allowProgrammaticNavigation,
   } = useRoomExitGuard({
-    enabled: Boolean(user && normalizedCode),
+    enabled: Boolean(user && normalizedCode && !roomError),
     onConfirmExit: () => {
       socketService.leaveRoom(normalizedCode);
       reset();
@@ -39,8 +40,13 @@ export const LobbyPage: React.FC = () => {
 
   const getCanonicalInviteUrl = (roomCode: string) => {
     const origin = window.location.origin;
-    if (!origin || origin.includes('localhost') || origin.includes('capacitor:')) {
-      return `https://find11-game-1.onrender.com/join/${roomCode}`;
+    if (
+      !origin ||
+      origin.includes('localhost') ||
+      origin.includes('capacitor:') ||
+      origin.includes('find11-game-1.onrender.com')
+    ) {
+      return `https://find11-2.onrender.com/join/${roomCode}`;
     }
     return `${origin}/join/${roomCode}`;
   };
@@ -50,8 +56,17 @@ export const LobbyPage: React.FC = () => {
 
   useEffect(() => {
     if (!user || !normalizedCode || socketRef.current) return;
-    socketRef.current = true;
 
+    const isCreateRoute = window.location.pathname.includes('/create-room');
+    if (!isCreateRoute && !/^[A-Z]{6}$/.test(normalizedCode)) {
+      setRoomError('Invalid room code. Enter 6 letters (A-Z).');
+      return;
+    }
+
+    socketRef.current = true;
+    let cancelled = false;
+
+    setRoomError('');
     setInviteLink(getCanonicalInviteUrl(normalizedCode));
 
     const connectAndJoin = async () => {
@@ -62,10 +77,20 @@ export const LobbyPage: React.FC = () => {
         return;
       }
       const token = await fbUser.getIdToken();
+      if (cancelled) return;
+
       const socket = socketService.connect(token);
 
+      socketService.off('room:joined');
+      socketService.off('room:created');
+      socketService.off('room:updated');
+      socketService.off('host:changed');
+      socketService.off('error');
+      socketService.off('game:started');
+
       socket.on('room:joined', (data: any) => {
-        const cleanCode = (data.code || normalizedCode).toUpperCase();
+        const cleanCode = (data.code || normalizedCode).trim().toUpperCase();
+        setRoomError('');
         setRoom({
           id: data.roomId,
           code: cleanCode,
@@ -79,7 +104,12 @@ export const LobbyPage: React.FC = () => {
       });
 
       socket.on('room:created', (data: any) => {
-        const cleanCode = (data.code || normalizedCode).toUpperCase();
+        const cleanCode = (data.code || normalizedCode).trim().toUpperCase();
+        const canonicalLink =
+          data.inviteLink && !data.inviteLink.includes('find11-game-1.onrender.com')
+            ? data.inviteLink
+            : getCanonicalInviteUrl(cleanCode);
+        setRoomError('');
         setRoom({
           id: data.roomId,
           code: cleanCode,
@@ -87,23 +117,34 @@ export const LobbyPage: React.FC = () => {
           status: 'WAITING',
           maxPlayers: 11,
           players: data.players,
-          inviteLink: data.inviteLink,
+          inviteLink: canonicalLink,
         });
         setPlayers(data.players);
-        setInviteLink(data.inviteLink || getCanonicalInviteUrl(cleanCode));
+        setInviteLink(canonicalLink);
       });
 
       socket.on('room:updated', (data: any) => {
         setPlayers(data.players);
-        if (room) setRoom({ ...room, hostId: data.hostId });
+        const currentRoom = useGameStore.getState().room;
+        if (currentRoom) {
+          setRoom({ ...currentRoom, hostId: data.hostId });
+        }
       });
 
       socket.on('host:changed', (data: any) => {
-        if (room) setRoom({ ...room, hostId: data.newHostId });
+        const currentRoom = useGameStore.getState().room;
+        if (currentRoom) {
+          setRoom({ ...currentRoom, hostId: data.newHostId });
+        }
       });
 
       socket.on('error', (data: any) => {
-        toast.error(data.message || 'Could not update room');
+        const msg = data?.message || 'Could not update room';
+        setStarting(false);
+        toast.error(msg);
+        if (!useGameStore.getState().room) {
+          setRoomError(msg);
+        }
       });
 
       socket.on('game:started', () => {
@@ -111,7 +152,7 @@ export const LobbyPage: React.FC = () => {
         navigate(`/game/${normalizedCode}`, { replace: true });
       });
 
-      if (window.location.pathname.includes('/create-room')) {
+      if (isCreateRoute) {
         socketService.createRoom(user.username);
       } else {
         socketService.joinRoom(normalizedCode);
@@ -121,10 +162,13 @@ export const LobbyPage: React.FC = () => {
     connectAndJoin();
 
     return () => {
+      cancelled = true;
+      socketRef.current = false;
       socketService.off('room:joined');
       socketService.off('room:created');
       socketService.off('room:updated');
       socketService.off('host:changed');
+      socketService.off('error');
       socketService.off('game:started');
     };
   }, [normalizedCode, user]);
@@ -171,6 +215,65 @@ export const LobbyPage: React.FC = () => {
   const leaveRoom = () => {
     requestExit();
   };
+
+  if (roomError) {
+    return (
+      <div style={pageStyle}>
+        <div style={containerStyle}>
+          <div style={playersCardStyle}>
+            <h1 style={{ ...lobbyTitleStyle, marginBottom: 8 }}>Unable to Join Room</h1>
+            <p style={{ color: '#475569', fontSize: 15, marginBottom: 20 }}>
+              {roomError}
+            </p>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+              <button
+                onClick={() => {
+                  allowProgrammaticNavigation();
+                  reset();
+                  navigate('/join-room', { replace: true });
+                }}
+                style={{
+                  flex: 1,
+                  minWidth: 140,
+                  background: '#22C55E',
+                  color: '#FFFFFF',
+                  border: 'none',
+                  padding: '12px 18px',
+                  fontSize: 15,
+                  fontWeight: 700,
+                  borderRadius: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                Enter Another Code
+              </button>
+              <button
+                onClick={() => {
+                  allowProgrammaticNavigation();
+                  reset();
+                  navigate('/home', { replace: true });
+                }}
+                style={{
+                  flex: 1,
+                  minWidth: 140,
+                  background: '#F0FDF4',
+                  color: '#1E293B',
+                  border: '1.5px solid #BBF7D0',
+                  padding: '12px 18px',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  borderRadius: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={pageStyle}>

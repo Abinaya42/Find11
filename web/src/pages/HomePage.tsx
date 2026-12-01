@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { getUserStats } from '../services/api';
 import { AppLayout } from '../components/AppLayout';
+import { extractRoomCodeInput } from '../utils/roomCode';
 
 export const HomePage: React.FC = () => {
   const navigate = useNavigate();
@@ -91,9 +92,8 @@ export const HomePage: React.FC = () => {
           <div style={joinFormRowStyle}>
             <input
               value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6))}
+              onChange={(e) => setJoinCode(extractRoomCodeInput(e.target.value))}
               placeholder="E.G. KMPWRX"
-              maxLength={6}
               style={codeInputStyle}
               onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
               aria-label="Room code"

@@ -62,7 +62,13 @@ export class GameEngine {
     const players = new Map<string, Player>();
     players.set(userId, player);
 
-    const clientBase = (process.env.CLIENT_URL || 'https://find11-game-1.onrender.com').split(',')[0].trim().replace(/\/+$/, '');
+    const rawClientBase = (process.env.CLIENT_URL || 'https://find11-2.onrender.com')
+      .split(',')[0]
+      .trim()
+      .replace(/\/+$/, '');
+    const clientBase = rawClientBase.includes('find11-game-1.onrender.com')
+      ? 'https://find11-2.onrender.com'
+      : rawClientBase;
     const inviteLink = `${clientBase}/join/${code}`;
 
     const roomState: RoomState = {
@@ -95,6 +101,43 @@ export class GameEngine {
     return { room: roomState, dbRoom };
   }
 
+  private async hydrateRoomFromDb(code: string): Promise<RoomState | null> {
+    const dbRoom = await this.prisma.room.findUnique({
+      where: { code },
+      include: { players: { include: { user: true } }, game: true },
+    });
+
+    if (!dbRoom) return null;
+
+    const existing = this.rooms.get(code);
+    if (existing) return existing;
+
+    const players = new Map<string, Player>();
+    for (const rp of dbRoom.players) {
+      players.set(rp.userId, {
+        userId: rp.userId,
+        username: rp.user?.username || 'Player',
+        isReady: rp.isReady,
+        isConnected: false,
+        socketId: '',
+        isHost: rp.userId === dbRoom.hostId,
+      });
+    }
+
+    const hydrated: RoomState = {
+      id: dbRoom.id,
+      code: dbRoom.code,
+      hostId: dbRoom.hostId,
+      players,
+      status: dbRoom.status as RoomState['status'],
+      gameId: dbRoom.game?.id,
+      createdAt: dbRoom.createdAt,
+    };
+
+    this.rooms.set(code, hydrated);
+    return hydrated;
+  }
+
   async joinRoom(
     rawCode: string,
     userId: string,
@@ -105,29 +148,40 @@ export class GameEngine {
     if (!/^[A-Z]{6}$/.test(code)) {
       return { success: false, error: 'Invalid room code. Enter 6 letters (A-Z).' };
     }
-    const room = this.rooms.get(code);
 
-    if (!room) {
-      // Try loading from DB
-      const dbRoom = await this.prisma.room.findUnique({
-        where: { code },
-        include: { players: { include: { user: true } }, game: true },
-      });
-      if (!dbRoom) return { success: false, error: 'Room not found.' };
-      if (dbRoom.status !== 'WAITING') return { success: false, error: 'Game already in progress.' };
-    } else {
-      if (room.status !== 'WAITING') return { success: false, error: 'Game already in progress.' };
-      if (room.players.size >= 11) return { success: false, error: 'Room is full (max 11 players).' };
+    let r = this.rooms.get(code);
+    if (!r) {
+      r = (await this.hydrateRoomFromDb(code)) ?? undefined;
     }
 
-    const r = room || this.rooms.get(code)!;
+    if (!r) {
+      return { success: false, error: 'Room not found.' };
+    }
 
-    if (r && r.players.has(userId)) {
-      // Reconnecting player
+    if (r.status === 'FINISHED') {
+      return { success: false, error: 'Room is already closed.' };
+    }
+
+    if (r.status !== 'WAITING') {
+      // Allow players who are already in the room to reconnect
+      if (!r.players.has(userId)) {
+        return { success: false, error: 'Game already in progress.' };
+      }
+    }
+
+    if (r.players.has(userId)) {
+      // Reconnecting player (or host entering lobby right after room creation)
       const player = r.players.get(userId)!;
       player.isConnected = true;
       player.socketId = socketId;
+      if (username && !player.username) {
+        player.username = username;
+      }
       return { success: true, room: r };
+    }
+
+    if (r.players.size >= 11) {
+      return { success: false, error: 'Room is full (max 11 players).' };
     }
 
     const player: Player = {
@@ -139,24 +193,24 @@ export class GameEngine {
       isHost: false,
     };
 
-    if (r) {
-      r.players.set(userId, player);
+    r.players.set(userId, player);
 
-      // Persist to DB
-      await this.prisma.roomPlayer.upsert({
-        where: { roomId_userId: { roomId: r.id, userId } },
-        create: { roomId: r.id, userId, isReady: false },
-        update: {},
-      });
+    // Persist to DB
+    await this.prisma.roomPlayer.upsert({
+      where: { roomId_userId: { roomId: r.id, userId } },
+      create: { roomId: r.id, userId, isReady: false },
+      update: {},
+    });
 
-      return { success: true, room: r };
-    }
-
-    return { success: false, error: 'Room not found.' };
+    return { success: true, room: r };
   }
 
-  async leaveRoom(code: string, userId: string): Promise<{ room?: RoomState; hostChanged: boolean; newHostId?: string }> {
-    const room = this.rooms.get(code);
+  async leaveRoom(rawCode: string, userId: string): Promise<{ room?: RoomState; hostChanged: boolean; newHostId?: string }> {
+    const code = (rawCode || '').trim().toUpperCase();
+    let room = this.rooms.get(code);
+    if (!room && /^[A-Z]{6}$/.test(code)) {
+      room = (await this.hydrateRoomFromDb(code)) ?? undefined;
+    }
     if (!room) return { hostChanged: false };
 
     room.players.delete(userId);
@@ -185,8 +239,12 @@ export class GameEngine {
     return { room, hostChanged, newHostId };
   }
 
-  async setReady(code: string, userId: string, ready: boolean): Promise<RoomState | null> {
-    const room = this.rooms.get(code);
+  async setReady(rawCode: string, userId: string, ready: boolean): Promise<RoomState | null> {
+    const code = (rawCode || '').trim().toUpperCase();
+    let room = this.rooms.get(code);
+    if (!room && /^[A-Z]{6}$/.test(code)) {
+      room = (await this.hydrateRoomFromDb(code)) ?? undefined;
+    }
     if (!room) return null;
 
     const player = room.players.get(userId);
@@ -203,13 +261,17 @@ export class GameEngine {
   }
 
   getRoomState(code: string): RoomState | undefined {
-    return this.rooms.get(code);
+    return this.rooms.get((code || '').trim().toUpperCase());
   }
 
   // ─── Game Flow ─────────────────────────────────────────────────────────────
 
-  async startGame(code: string, hostId: string): Promise<{ success: boolean; error?: string; gameId?: string }> {
-    const room = this.rooms.get(code);
+  async startGame(rawCode: string, hostId: string): Promise<{ success: boolean; error?: string; gameId?: string }> {
+    const code = (rawCode || '').trim().toUpperCase();
+    let room = this.rooms.get(code);
+    if (!room && /^[A-Z]{6}$/.test(code)) {
+      room = (await this.hydrateRoomFromDb(code)) ?? undefined;
+    }
     if (!room) return { success: false, error: 'Room not found.' };
     if (room.hostId !== hostId) return { success: false, error: 'Only the host can start the game.' };
     if (room.players.size < 2) return { success: false, error: 'Need at least 2 players to start.' };
