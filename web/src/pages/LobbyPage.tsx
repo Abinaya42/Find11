@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
@@ -7,11 +7,13 @@ import { auth } from '../lib/firebase';
 import { Player } from '../types';
 import { useRoomExitGuard } from '../hooks/useRoomExitGuard';
 import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
+import { extractRoomCodeFromLocation } from '../utils/roomCode';
 import toast from 'react-hot-toast';
 
 export const LobbyPage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
   const { user } = useAuthStore();
   const { room, setRoom, setPlayers, players, reset } = useGameStore();
   const [isReady, setIsReady] = useState(false);
@@ -21,7 +23,8 @@ export const LobbyPage: React.FC = () => {
   const [roomError, setRoomError] = useState('');
   const socketRef = useRef(false);
 
-  const normalizedCode = (code || '').trim().toUpperCase();
+  const normalizedCode =
+    extractRoomCodeFromLocation(location.pathname, location.search) || (code || '').trim().toUpperCase();
 
   const {
     isConfirmOpen,
@@ -46,9 +49,9 @@ export const LobbyPage: React.FC = () => {
       origin.includes('capacitor:') ||
       origin.includes('find11-game-1.onrender.com')
     ) {
-      return `https://find11-2.onrender.com/join/${roomCode}`;
+      return `https://find11-2.onrender.com/?join=${roomCode}`;
     }
-    return `${origin}/join/${roomCode}`;
+    return `${origin}/?join=${roomCode}`;
   };
 
   const isHost = room?.hostId === user?.id;
@@ -105,10 +108,7 @@ export const LobbyPage: React.FC = () => {
 
       socket.on('room:created', (data: any) => {
         const cleanCode = (data.code || normalizedCode).trim().toUpperCase();
-        const canonicalLink =
-          data.inviteLink && !data.inviteLink.includes('find11-game-1.onrender.com')
-            ? data.inviteLink
-            : getCanonicalInviteUrl(cleanCode);
+        const canonicalLink = getCanonicalInviteUrl(cleanCode);
         setRoomError('');
         setRoom({
           id: data.roomId,

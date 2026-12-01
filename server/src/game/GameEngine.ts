@@ -69,7 +69,7 @@ export class GameEngine {
     const clientBase = rawClientBase.includes('find11-game-1.onrender.com')
       ? 'https://find11-2.onrender.com'
       : rawClientBase;
-    const inviteLink = `${clientBase}/join/${code}`;
+    const inviteLink = `${clientBase}/?join=${code}`;
 
     const roomState: RoomState = {
       id: uuidv4(),

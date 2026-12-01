@@ -1,11 +1,12 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from './lib/firebase';
 import { useAuthStore } from './stores/authStore';
 import { verifyAndCreateUser } from './services/api';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { extractRoomCodeFromLocation } from './utils/roomCode';
 
 import { SplashPage } from './pages/SplashPage';
 import { OnboardingPage } from './pages/OnboardingPage';
@@ -24,18 +25,46 @@ import { LeaderboardPage } from './pages/LeaderboardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { FeedbackPage } from './pages/FeedbackPage';
 
+const RootEntry: React.FC = () => {
+  const location = useLocation();
+  const roomCode = extractRoomCodeFromLocation(location.pathname, location.search);
+
+  if (roomCode) {
+    return <Navigate to={`/lobby/${roomCode}`} replace />;
+  }
+
+  try {
+    const params = new URLSearchParams(location.search || '');
+    const redirectPath = params.get('redirect');
+    if (redirectPath && redirectPath.startsWith('/')) {
+      return <Navigate to={redirectPath} replace />;
+    }
+  } catch {}
+
+  return <SplashPage />;
+};
+
+const FallbackRoute: React.FC = () => {
+  const location = useLocation();
+  const roomCode = extractRoomCodeFromLocation(location.pathname, location.search);
+
+  if (roomCode) {
+    return <Navigate to={`/lobby/${roomCode}`} replace />;
+  }
+
+  return <Navigate to="/" replace />;
+};
+
 export const App: React.FC = () => {
   const { setUser, setFirebaseUser, setAuthInitialized } = useAuthStore();
 
   useEffect(() => {
-    // Check if URL has ?join= or ?room= query param on initial load
+    // Preserve room code if URL has ?join=, ?room=, ?code=, or /join/:code on initial load
     try {
-      const searchParams = new URLSearchParams(window.location.search);
-      const queryRoom = searchParams.get('join') || searchParams.get('room');
-      if (queryRoom) {
-        const normalized = queryRoom.trim().toUpperCase();
-        sessionStorage.setItem('find11_pending_room', normalized);
-        localStorage.setItem('find11_pending_room', normalized);
+      const code = extractRoomCodeFromLocation(window.location.pathname, window.location.search);
+      if (code) {
+        sessionStorage.setItem('find11_pending_room', code);
+        localStorage.setItem('find11_pending_room', code);
       }
     } catch {}
   }, []);
@@ -78,27 +107,31 @@ export const App: React.FC = () => {
         }}
       />
       <Routes>
-        <Route path="/" element={<SplashPage />} />
+        <Route path="/" element={<RootEntry />} />
         <Route path="/onboarding" element={<OnboardingPage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/verify-email" element={<EmailVerificationPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
 
+        <Route path="/join" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
         <Route path="/join/:code" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
+        <Route path="/lobby" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
+        <Route path="/lobby/:code" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
+        <Route path="/room/:code" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
+        <Route path="/invite/:code" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
 
         <Route path="/home" element={<ProtectedRoute><HomePage /></ProtectedRoute>} />
         <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
         <Route path="/create-room" element={<ProtectedRoute><CreateRoomPage /></ProtectedRoute>} />
         <Route path="/join-room" element={<ProtectedRoute><JoinRoomPage /></ProtectedRoute>} />
-        <Route path="/lobby/:code" element={<ProtectedRoute><LobbyPage /></ProtectedRoute>} />
         <Route path="/game/:code" element={<ProtectedRoute><GamePage /></ProtectedRoute>} />
         <Route path="/history" element={<ProtectedRoute><GameHistoryPage /></ProtectedRoute>} />
         <Route path="/leaderboard" element={<ProtectedRoute><LeaderboardPage /></ProtectedRoute>} />
         <Route path="/settings" element={<ProtectedRoute><SettingsPage /></ProtectedRoute>} />
         <Route path="/feedback" element={<FeedbackPage />} />
 
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<FallbackRoute />} />
       </Routes>
     </BrowserRouter>
   );

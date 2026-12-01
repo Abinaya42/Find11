@@ -1,26 +1,37 @@
 import React, { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import { extractRoomCodeFromLocation } from '../utils/roomCode';
 
 export const SplashPage: React.FC = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, isAuthInitialized } = useAuthStore();
 
   useEffect(() => {
+    if (!isAuthInitialized) return;
+
     const timer = setTimeout(() => {
-      const pendingRoom = sessionStorage.getItem('find11_pending_room') || localStorage.getItem('find11_pending_room');
+      const urlRoom = extractRoomCodeFromLocation(window.location.pathname, window.location.search);
+      const pendingRoom =
+        urlRoom ||
+        sessionStorage.getItem('find11_pending_room') ||
+        localStorage.getItem('find11_pending_room');
       if (pendingRoom && isAuthenticated) {
         sessionStorage.removeItem('find11_pending_room');
         localStorage.removeItem('find11_pending_room');
-        navigate(`/lobby/${pendingRoom.toUpperCase()}`);
+        navigate(`/lobby/${pendingRoom.toUpperCase()}`, { replace: true });
       } else if (pendingRoom) {
-        navigate(`/login?redirect=${encodeURIComponent(`/lobby/${pendingRoom.toUpperCase()}`)}`);
+        try {
+          sessionStorage.setItem('find11_pending_room', pendingRoom.toUpperCase());
+          localStorage.setItem('find11_pending_room', pendingRoom.toUpperCase());
+        } catch {}
+        navigate(`/login?redirect=${encodeURIComponent(`/lobby/${pendingRoom.toUpperCase()}`)}`, { replace: true });
       } else {
-        navigate(isAuthenticated ? '/home' : '/onboarding');
+        navigate(isAuthenticated ? '/home' : '/onboarding', { replace: true });
       }
     }, 1800);
     return () => clearTimeout(timer);
-  }, [isAuthenticated, navigate]);
+  }, [isAuthenticated, isAuthInitialized, navigate]);
 
   return (
     <div style={pageStyle}>

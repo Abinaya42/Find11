@@ -1,5 +1,5 @@
 // Find 11 PWA Service Worker
-const CACHE_NAME = 'find11-pwa-v2';
+const CACHE_NAME = 'find11-pwa-v3';
 
 // Static assets to precache for offline shell
 const PRECACHE_ASSETS = [
@@ -62,9 +62,14 @@ self.addEventListener('fetch', (event) => {
   // 3. Navigation requests: Network-first with fallback to cached index.html for SPA routing
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => {
-        return caches.match('/index.html');
-      })
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 404) {
+            return caches.match('/index.html').then((cached) => cached || response);
+          }
+          return response;
+        })
+        .catch(() => caches.match('/index.html'))
     );
     return;
   }

@@ -71,7 +71,7 @@ export const GamePage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!user || !code || socketRef.current) return;
+    if (!user || !normalizedCode || socketRef.current) return;
     socketRef.current = true;
 
     const connectAndSubscribe = async () => {
@@ -84,9 +84,15 @@ export const GamePage: React.FC = () => {
       const token = await fbUser.getIdToken();
       socketService.connect(token);
 
-      socketService.requestState(code);
+      socketService.requestState(normalizedCode);
 
       socketService.on('state:restored', (state: any) => {
+        if (state?.error) {
+          toast.error(state.error);
+          allowProgrammaticNavigation();
+          navigate(`/lobby/${normalizedCode}`, { replace: true });
+          return;
+        }
         if (state.game) setGame(state.game);
         if (state.round) {
           setRound(state.round);

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Find 11 - Redirecting...</title>
+    <script>
+      (function () {
+        var path = window.location.pathname || '';
+        var search = window.location.search || '';
+        var match = path.match(/^\/(?:join|lobby|room|invite)\/([A-Za-z]{6})/i);
+        if (match && match[1]) {
+          window.location.replace('/?join=' + encodeURIComponent(match[1].toUpperCase()));
+          return;
+        }
+        var target = path + search + (window.location.hash || '');
+        window.location.replace('/?redirect=' + encodeURIComponent(target));
+      })();
+    </script>
+  </head>
+  <body></body>
+</html>

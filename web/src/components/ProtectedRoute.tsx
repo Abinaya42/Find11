@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { auth } from '../lib/firebase';
+import { extractRoomCodeFromLocation } from '../utils/roomCode';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -48,9 +49,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
 
   if (!isAuthenticated || !fbUser) {
     // Preserve room code if user arrived from an invite or direct lobby link
-    const match = location.pathname.match(/^\/(?:join|lobby)\/([A-Za-z0-9]+)/i);
-    if (match && match[1]) {
-      const pendingCode = match[1].trim().toUpperCase();
+    const pendingCode = extractRoomCodeFromLocation(location.pathname, location.search);
+    if (pendingCode) {
       try {
         sessionStorage.setItem('find11_pending_room', pendingCode);
         localStorage.setItem('find11_pending_room', pendingCode);
