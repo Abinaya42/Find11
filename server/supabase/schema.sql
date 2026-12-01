@@ -1,8 +1,7 @@
--- Find 11 — Supabase PostgreSQL Schema & Firebase Migration Script
--- Run this in the Supabase Dashboard -> SQL Editor if initializing a fresh Supabase database,
--- or migrating an existing PostgreSQL database away from Firebase Auth.
+-- Find 11 — Supabase PostgreSQL Schema, RLS Policies & Migration Script
+-- Run this in Supabase Dashboard -> SQL Editor for a fresh database or existing PostgreSQL migration.
 
--- 1. If migrating an existing DB that had firebaseUid as NOT NULL:
+-- 1. Safe incremental migration on existing PostgreSQL databases
 ALTER TABLE IF EXISTS "users" ADD COLUMN IF NOT EXISTS "supabaseUid" TEXT;
 ALTER TABLE IF EXISTS "users" ADD COLUMN IF NOT EXISTS "phoneNumber" TEXT;
 CREATE UNIQUE INDEX IF NOT EXISTS "users_supabaseUid_key" ON "users"("supabaseUid");
@@ -18,11 +17,26 @@ BEGIN
   END IF;
 END $$;
 
--- 2. Full schema definition (matches server/prisma/schema.prisma for fresh Supabase projects)
-CREATE TYPE IF NOT EXISTS "RoomStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'FINISHED');
-CREATE TYPE IF NOT EXISTS "GameStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'FINISHED');
-CREATE TYPE IF NOT EXISTS "RoundStatus" AS ENUM ('WAITING', 'WORD_SELECTION', 'IN_PROGRESS', 'FINISHED');
+-- 2. Enum types (idempotent for PostgreSQL / Supabase)
+DO $$ BEGIN
+  CREATE TYPE "RoomStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'FINISHED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
 
+DO $$ BEGIN
+  CREATE TYPE "GameStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'FINISHED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+DO $$ BEGIN
+  CREATE TYPE "RoundStatus" AS ENUM ('WAITING', 'WORD_SELECTION', 'IN_PROGRESS', 'FINISHED');
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END $$;
+
+-- 3. Tables matching server/prisma/schema.prisma
 CREATE TABLE IF NOT EXISTS "users" (
   "id" TEXT PRIMARY KEY,
   "supabaseUid" TEXT UNIQUE,
@@ -72,9 +86,10 @@ CREATE TABLE IF NOT EXISTS "rounds" (
   "artistId" TEXT NOT NULL REFERENCES "users"("id"),
   "word" TEXT NOT NULL,
   "status" "RoundStatus" NOT NULL DEFAULT 'WAITING',
-  "strokes" JSONB NOT NULL DEFAULT '[]',
   "startedAt" TIMESTAMP(3),
-  "endedAt" TIMESTAMP(3)
+  "endedAt" TIMESTAMP(3),
+  "firstHintAt" TIMESTAMP(3),
+  "secondHintAt" TIMESTAMP(3)
 );
 
 CREATE TABLE IF NOT EXISTS "guesses" (
@@ -84,7 +99,9 @@ CREATE TABLE IF NOT EXISTS "guesses" (
   "text" TEXT NOT NULL,
   "isCorrect" BOOLEAN NOT NULL DEFAULT false,
   "points" INTEGER NOT NULL DEFAULT 0,
-  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  "rank" INTEGER NOT NULL DEFAULT 0,
+  "guessedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE ("roundId", "userId")
 );
 
 CREATE TABLE IF NOT EXISTS "player_scores" (
@@ -94,3 +111,58 @@ CREATE TABLE IF NOT EXISTS "player_scores" (
   "totalPoints" INTEGER NOT NULL DEFAULT 0,
   UNIQUE ("gameId", "userId")
 );
+
+CREATE TABLE IF NOT EXISTS "draw_strokes" (
+  "id" TEXT PRIMARY KEY,
+  "roundId" TEXT NOT NULL REFERENCES "rounds"("id") ON DELETE CASCADE,
+  "data" JSONB NOT NULL,
+  "strokeIndex" INTEGER NOT NULL,
+  "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 4. Helpful indexes
+CREATE INDEX IF NOT EXISTS "rooms_status_idx" ON "rooms"("status");
+CREATE INDEX IF NOT EXISTS "room_players_roomId_idx" ON "room_players"("roomId");
+CREATE INDEX IF NOT EXISTS "rounds_gameId_idx" ON "rounds"("gameId");
+CREATE INDEX IF NOT EXISTS "draw_strokes_roundId_idx" ON "draw_strokes"("roundId");
+
+-- 5. Row Level Security (RLS)
+ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "rooms" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "room_players" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "games" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "rounds" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "guesses" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "player_scores" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "draw_strokes" ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "users_read_authenticated" ON "users";
+CREATE POLICY "users_read_authenticated" ON "users"
+  FOR SELECT TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "users_update_own" ON "users";
+CREATE POLICY "users_update_own" ON "users"
+  FOR UPDATE TO authenticated
+  USING ("supabaseUid" = auth.uid()::text)
+  WITH CHECK ("supabaseUid" = auth.uid()::text);
+
+DROP POLICY IF EXISTS "rooms_read_authenticated" ON "rooms";
+CREATE POLICY "rooms_read_authenticated" ON "rooms"
+  FOR SELECT TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "room_players_read_authenticated" ON "room_players";
+CREATE POLICY "room_players_read_authenticated" ON "room_players"
+  FOR SELECT TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "games_read_authenticated" ON "games";
+CREATE POLICY "games_read_authenticated" ON "games"
+  FOR SELECT TO authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "player_scores_read_authenticated" ON "player_scores";
+CREATE POLICY "player_scores_read_authenticated" ON "player_scores"
+  FOR SELECT TO authenticated
+  USING (true);
