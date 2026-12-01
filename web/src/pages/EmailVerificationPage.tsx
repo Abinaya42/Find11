@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { ensureSupabaseClient } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
 export const EmailVerificationPage: React.FC = () => {
@@ -13,14 +13,15 @@ export const EmailVerificationPage: React.FC = () => {
   const displayEmail = authUser?.email || pendingVerificationEmail || 'your email address';
 
   const checkVerification = async () => {
-    if (!isSupabaseConfigured) {
-      toast.error('Supabase is not configured yet.');
-      return;
-    }
     setChecking(true);
     try {
-      const { data: sessionData } = await supabase.auth.refreshSession();
-      const verifiedUser = sessionData?.user || (await supabase.auth.getUser()).data?.user;
+      const client = await ensureSupabaseClient();
+      if (!client) {
+        toast.error('Supabase is not configured yet.');
+        return;
+      }
+      const { data: sessionData } = await client.auth.refreshSession();
+      const verifiedUser = sessionData?.user || (await client.auth.getUser()).data?.user;
 
       if (verifiedUser?.email_confirmed_at) {
         const pendingRoom =

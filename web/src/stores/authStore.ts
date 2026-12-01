@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { User as SupabaseAuthUser } from '@supabase/supabase-js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { ensureSupabaseClient, isSupabaseConfigured } from '../lib/supabase';
 import { verifyAndCreateUser } from '../services/api';
 import { User } from '../types';
 
@@ -37,14 +37,17 @@ export const useAuthStore = create<AuthState>()(
       error: null,
 
       register: async (email, password, username) => {
-        if (!isSupabaseConfigured) {
-          throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
-        }
         set({ isLoading: true, error: null });
         try {
+          const client = await ensureSupabaseClient();
+          if (!client) {
+            throw new Error(
+              'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env (or SUPABASE_URL and SUPABASE_ANON_KEY on the backend).'
+            );
+          }
           const cleanEmail = email.trim();
           const cleanUsername = username.trim();
-          const { data, error } = await supabase.auth.signUp({
+          const { data, error } = await client.auth.signUp({
             email: cleanEmail,
             password,
             options: {
@@ -82,12 +85,15 @@ export const useAuthStore = create<AuthState>()(
       },
 
       login: async (email, password) => {
-        if (!isSupabaseConfigured) {
-          throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
-        }
         set({ isLoading: true, error: null });
         try {
-          const { data, error } = await supabase.auth.signInWithPassword({
+          const client = await ensureSupabaseClient();
+          if (!client) {
+            throw new Error(
+              'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env (or SUPABASE_URL and SUPABASE_ANON_KEY on the backend).'
+            );
+          }
+          const { data, error } = await client.auth.signInWithPassword({
             email: email.trim(),
             password,
           });
@@ -115,7 +121,10 @@ export const useAuthStore = create<AuthState>()(
 
       logout: async () => {
         if (isSupabaseConfigured) {
-          await supabase.auth.signOut();
+          const client = await ensureSupabaseClient();
+          if (client) {
+            await client.auth.signOut();
+          }
         }
         set({
           user: null,
@@ -126,12 +135,15 @@ export const useAuthStore = create<AuthState>()(
       },
 
       forgotPassword: async (email) => {
-        if (!isSupabaseConfigured) {
-          throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
-        }
         set({ isLoading: true, error: null });
         try {
-          const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          const client = await ensureSupabaseClient();
+          if (!client) {
+            throw new Error(
+              'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env (or SUPABASE_URL and SUPABASE_ANON_KEY on the backend).'
+            );
+          }
+          const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
             redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined,
           });
           if (error) throw error;
@@ -145,14 +157,17 @@ export const useAuthStore = create<AuthState>()(
       },
 
       resendVerification: async (email) => {
-        if (!isSupabaseConfigured) {
-          throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
+        const client = await ensureSupabaseClient();
+        if (!client) {
+          throw new Error(
+            'Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in web/.env (or SUPABASE_URL and SUPABASE_ANON_KEY on the backend).'
+          );
         }
         const targetEmail = email || get().authUser?.email || get().pendingVerificationEmail;
         if (!targetEmail) {
           throw new Error('No email address available for verification.');
         }
-        const { error } = await supabase.auth.resend({
+        const { error } = await client.auth.resend({
           type: 'signup',
           email: targetEmail,
         });

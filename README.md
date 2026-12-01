@@ -62,53 +62,53 @@ A real-time multiplayer drawing and guessing game — like skribbl.io — with a
 | Flutter SDK | stable | Install from flutter.dev |
 | Android Studio | Hedgehog+ | For emulator/APK signing |
 | JDK | 17 or 21 | JDK-21 tested |
-| Firebase project | — | Free Spark plan works |
+| Supabase project | — | Free tier includes Auth & PostgreSQL |
 
 ---
 
-## Firebase Setup
+## Supabase Setup
 
-### 1. Create a Firebase project
+### 1. Create a Supabase project
 
-1. Go to [Firebase Console](https://console.firebase.google.com/)
-2. Click **Add project** → give it a name → continue
-3. Enable **Google Analytics** (optional) → create project
+1. Go to [Supabase Dashboard](https://supabase.com/dashboard)
+2. Click **New project**, set a database password, and wait for provisioning
 
-### 2. Enable Email/Password auth
+### 2. Enable Email Auth & Initialize Tables
 
-Firebase Console → **Authentication** → **Sign-in method** → **Email/Password** → **Enable**
+1. In Supabase **Authentication → Providers → Email**, ensure Email login/signup is enabled
+2. Open **SQL Editor** and run [`server/supabase/schema.sql`](server/supabase/schema.sql)
 
-### 3. Backend service account
+### 3. Backend config (`server/.env` & Render Backend)
 
-Firebase Console → **Project Settings** → **Service accounts** → **Generate new private key**  
-Save the downloaded JSON as `server/serviceAccountKey.json`  
-Then set these env vars in `server/.env`:
+Copy `server/.env.example` to `server/.env` and set:
 
-```
-FIREBASE_PROJECT_ID=your-project-id
-FIREBASE_CLIENT_EMAIL=firebase-adminsdk-xxxxx@your-project-id.iam.gserviceaccount.com
-FIREBASE_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
-```
-
-### 4. Web app config
-
-Firebase Console → **Project Settings** → **General** → **Your apps** → **Add app** → Web  
-Copy the config object values into `web/.env`:
-
-```
-VITE_FIREBASE_API_KEY=...
-VITE_FIREBASE_AUTH_DOMAIN=your-project-id.firebaseapp.com
-VITE_FIREBASE_PROJECT_ID=your-project-id
-VITE_FIREBASE_STORAGE_BUCKET=your-project-id.appspot.com
-VITE_FIREBASE_MESSAGING_SENDER_ID=...
-VITE_FIREBASE_APP_ID=...
+```env
+DATABASE_URL=postgresql://postgres:[YOUR-PASSWORD]@db.[YOUR-PROJECT-REF].supabase.co:5432/postgres
+SUPABASE_URL=https://your-project-ref.supabase.co
+SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+CLIENT_URL=https://find11-2.onrender.com
 ```
 
-### 5. Android app config
+### 4. Web & Capacitor APK config (`web/.env`, `web/.env.production`, Render Static Site)
 
-Firebase Console → **Project Settings** → **Your apps** → **Add app** → Android  
-Package name: `com.guesslevel.app`  
-Download `google-services.json` → place at `mobile/android/app/google-services.json`
+Copy `web/.env.example` to `web/.env` (for local dev) and set the same values in `web/.env.production` or your Render Static Site Environment Variables before building/syncing Capacitor Android APKs:
+
+```env
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+VITE_API_URL=https://find11-game-1.onrender.com
+```
+
+*(Note: When `SUPABASE_URL` and `SUPABASE_ANON_KEY` are set on the backend, the web app and Capacitor APK also auto-fetch them at runtime via `GET /api/auth/config` if not baked into Vite.)*
+
+### 5. Flutter mobile app config (`mobile/.env.example`)
+
+Pass `--dart-define` values at build time:
+
+```bash
+flutter build apk --dart-define=API_URL=https://find11-game-1.onrender.com/api --dart-define=SUPABASE_URL=https://your-project-ref.supabase.co --dart-define=SUPABASE_ANON_KEY=your-supabase-anon-key
+```
 
 ---
 

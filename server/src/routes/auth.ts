@@ -1,10 +1,15 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { verifySupabaseToken, AuthRequest } from '../middleware/auth';
-import { findOrLinkPrismaUser } from '../lib/supabase';
+import { findOrLinkPrismaUser, getPublicSupabaseConfig } from '../lib/supabase';
 
 export function createAuthRouter(prisma: PrismaClient): Router {
   const router = Router();
+
+  // GET /api/auth/config — public Supabase client config (URL + anon key only)
+  router.get('/config', (_req, res: Response): void => {
+    res.json(getPublicSupabaseConfig());
+  });
 
   // POST /api/auth/verify — verify Supabase access token and upsert user
   router.post('/verify', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {

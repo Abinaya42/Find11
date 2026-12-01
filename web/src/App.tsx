@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { isSupabaseConfigured, supabase } from './lib/supabase';
+import { ensureSupabaseClient } from './lib/supabase';
 import { useAuthStore } from './stores/authStore';
 import { verifyAndCreateUser } from './services/api';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -70,13 +70,7 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-
-    if (!isSupabaseConfigured) {
-      setAuthUser(null);
-      setUser(null);
-      setAuthInitialized(true);
-      return;
-    }
+    let unsubscribe: (() => void) | undefined;
 
     const syncSession = async (sessionUser: any) => {
       if (!active) return;
@@ -98,24 +92,39 @@ export const App: React.FC = () => {
       if (active) setAuthInitialized(true);
     };
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => syncSession(data.session?.user ?? null))
-      .catch(() => {
+    const initAuth = async () => {
+      const client = await ensureSupabaseClient();
+      if (!active) return;
+
+      if (!client) {
+        setAuthUser(null);
+        setUser(null);
+        setAuthInitialized(true);
+        return;
+      }
+
+      try {
+        const { data } = await client.auth.getSession();
+        await syncSession(data.session?.user ?? null);
+      } catch {
         if (active) {
           setAuthUser(null);
           setUser(null);
           setAuthInitialized(true);
         }
-      });
+      }
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      syncSession(session?.user ?? null);
-    });
+      const { data: listener } = client.auth.onAuthStateChange((_event, session) => {
+        syncSession(session?.user ?? null);
+      });
+      unsubscribe = () => listener.subscription.unsubscribe();
+    };
+
+    initAuth();
 
     return () => {
       active = false;
-      listener.subscription.unsubscribe();
+      unsubscribe?.();
     };
   }, [setUser, setAuthUser, setAuthInitialized]);
 
