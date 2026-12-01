@@ -12,12 +12,20 @@ const getBaseApiUrl = (): string => {
         : 'https://find11-game-1.onrender.com';
     }
 
-    const isLocalDev = window.location.hostname === 'localhost' && window.location.port === '5173';
-    // If not local dev server, use the live backend
-    if (!isLocalDev) {
-      if (!envUrl || envUrl.includes('localhost') || envUrl.includes('127.0.0.1')) {
-        return 'https://find11-game-1.onrender.com';
-      }
+    const isLocalDev =
+      window.location.protocol === 'http:' &&
+      (window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname.startsWith('192.168.') ||
+        window.location.hostname.startsWith('10.'));
+
+    if (isLocalDev) {
+      return (envUrl || 'http://localhost:3001').replace(/\/+$/, '');
+    }
+
+    // In production web builds, never fall back to localhost
+    if (!envUrl || envUrl.includes('localhost') || envUrl.includes('127.0.0.1')) {
+      return 'https://find11-game-1.onrender.com';
     }
   }
   return (envUrl || 'https://find11-game-1.onrender.com').replace(/\/+$/, '');
