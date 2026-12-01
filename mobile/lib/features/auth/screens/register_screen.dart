@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/supabase_config.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -23,31 +24,37 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!SupabaseConfig.isConfigured) {
+      setState(() { _error = 'Supabase is not configured.'; });
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
-      final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      final res = await Supabase.instance.client.auth.signUp(
         email: _emailCtrl.text.trim(),
         password: _passCtrl.text,
+        data: {'username': _usernameCtrl.text.trim()},
       );
-      await cred.user!.updateDisplayName(_usernameCtrl.text.trim());
-      await cred.user!.sendEmailVerification();
-      final user = await ref.read(apiServiceProvider).verifyAndCreateUser(username: _usernameCtrl.text.trim());
-      ref.read(currentUserProvider.notifier).state = user;
-      if (mounted) context.go('/verify-email');
-    } on FirebaseAuthException catch (e) {
-      setState(() { _error = _authError(e.code); });
+      if (res.session != null) {
+        final user = await ref.read(apiServiceProvider).verifyAndCreateUser(username: _usernameCtrl.text.trim());
+        ref.read(currentUserProvider.notifier).state = user;
+        if (mounted) context.go('/home');
+      } else {
+        if (mounted) context.go('/verify-email');
+      }
+    } on AuthException catch (e) {
+      setState(() { _error = _authError(e.message); });
     } finally {
       if (mounted) setState(() => _loading = false);
     }
   }
 
-  String _authError(String code) {
-    switch (code) {
-      case 'email-already-in-use': return 'This email is already registered.';
-      case 'invalid-email': return 'Please enter a valid email address.';
-      case 'weak-password': return 'Password must be at least 6 characters.';
-      default: return 'Registration failed. Please try again.';
-    }
+  String _authError(String message) {
+    final lower = message.toLowerCase();
+    if (lower.contains('already registered')) return 'This email is already registered.';
+    if (lower.contains('invalid') && lower.contains('email')) return 'Please enter a valid email address.';
+    if (lower.contains('password')) return 'Password must be at least 6 characters.';
+    return message.isNotEmpty ? message : 'Registration failed. Please try again.';
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/supabase_config.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -17,12 +18,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _send() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!SupabaseConfig.isConfigured) {
+      setState(() { _error = 'Supabase is not configured.'; });
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
-      await FirebaseAuth.instance.sendPasswordResetEmail(email: _emailCtrl.text.trim());
+      await Supabase.instance.client.auth.resetPasswordForEmail(_emailCtrl.text.trim());
       setState(() => _sent = true);
-    } on FirebaseAuthException catch (e) {
-      setState(() { _error = e.code == 'user-not-found' ? 'No account found with this email.' : 'Failed to send reset email.'; });
+    } on AuthException catch (e) {
+      setState(() { _error = e.message.isNotEmpty ? e.message : 'Failed to send reset email.'; });
     } finally {
       if (mounted) setState(() => _loading = false);
     }

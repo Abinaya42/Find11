@@ -1,6 +1,7 @@
 export interface User {
   id: string;
-  firebaseUid: string;
+  supabaseUid?: string | null;
+  firebaseUid?: string | null;
   email: string;
   username: string;
   phoneNumber?: string | null;

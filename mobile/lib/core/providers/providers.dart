@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models.dart';
 import '../services/api_service.dart';
+import '../supabase_config.dart';
 
 final apiServiceProvider = Provider<ApiService>((ref) => ApiService());
-final firebaseAuthProvider = Provider<FirebaseAuth>((ref) => FirebaseAuth.instance);
+final supabaseAuthProvider = Provider<GoTrueClient>((ref) => Supabase.instance.client.auth);
 
 // Auth state
-final authStateProvider = StreamProvider<User?>((ref) {
-  return FirebaseAuth.instance.authStateChanges();
+final authStateProvider = StreamProvider<AuthState>((ref) {
+  if (!SupabaseConfig.isConfigured) {
+    return const Stream.empty();
+  }
+  return Supabase.instance.client.auth.onAuthStateChange;
 });
 
 // Current DB user (from our backend)

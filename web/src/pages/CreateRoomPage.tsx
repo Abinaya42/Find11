@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
-import { auth } from '../lib/firebase';
+import { getSupabaseAccessToken } from '../lib/supabase';
 import { AppLayout } from '../components/AppLayout';
 import toast from 'react-hot-toast';
 
@@ -19,12 +19,11 @@ export const CreateRoomPage: React.FC = () => {
     socketRef.current = true;
 
     const setup = async () => {
-      const fbUser = auth.currentUser;
-      if (!fbUser) {
+      const token = await getSupabaseAccessToken();
+      if (!token) {
         navigate('/login');
         return;
       }
-      const token = await fbUser.getIdToken();
       socketService.connect(token);
 
       socketService.on('room:created', (data: any) => {

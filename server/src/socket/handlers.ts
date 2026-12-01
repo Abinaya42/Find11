@@ -1,7 +1,7 @@
 import { Server as SocketIOServer, Socket } from 'socket.io';
-import admin from 'firebase-admin';
 import { PrismaClient } from '@prisma/client';
 import { GameEngine } from '../game/GameEngine.js';
+import { verifySupabaseAccessToken, findOrLinkPrismaUser } from '../lib/supabase';
 
 export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, engine: GameEngine): void {
 
@@ -12,7 +12,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
       return next(new Error('Authentication required.'));
     }
     try {
-      const decoded = await admin.auth().verifyIdToken(token);
+      const decoded = await verifySupabaseAccessToken(token);
       (socket as any).userId = decoded.uid;
       (socket as any).userEmail = decoded.email;
       next();
@@ -23,6 +23,8 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
   io.on('connection', (socket: Socket) => {
     const userId = (socket as any).userId as string;
+    const userEmail = (socket as any).userEmail as string | undefined;
+    const getSocketUser = () => findOrLinkPrismaUser(prisma, userId, userEmail);
     console.log(`Socket connected: ${socket.id} (user: ${userId})`);
 
     // ── Room Events ───────────────────────────────────────────────────────────
@@ -30,7 +32,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
     socket.on('room:create', async (data: { username: string }) => {
       try {
         // Look up user in DB
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) { socket.emit('error', { message: 'User not found. Please log in again.' }); return; }
 
         const { room, dbRoom } = await engine.createRoom(user.id, user.username, socket.id);
@@ -55,7 +57,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('room:join', async (data: { code: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) { socket.emit('error', { message: 'User not found.' }); return; }
 
         const code = data.code?.toUpperCase().trim();
@@ -103,7 +105,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('room:leave', async (data: { code: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const code = data.code?.toUpperCase().trim();
@@ -134,7 +136,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('room:ready', async (data: { code: string; ready: boolean }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const code = data.code?.toUpperCase().trim();
@@ -156,7 +158,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('room:start', async (data: { code: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const code = data.code?.toUpperCase().trim();
@@ -180,7 +182,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:word-select', async (data: { roundId: string; word: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const result = await engine.selectWord(data.roundId, user.id, data.word);
@@ -194,7 +196,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:draw-stroke', async (data: { roundId: string; stroke: any }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         await engine.addDrawStroke(data.roundId, user.id, data.stroke);
@@ -205,7 +207,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:undo', async (data: { roundId: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
         await engine.undoStroke(data.roundId, user.id);
       } catch {}
@@ -213,7 +215,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:redo', async (data: { roundId: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
         await engine.redoStroke(data.roundId, user.id);
       } catch {}
@@ -221,7 +223,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:clear', async (data: { roundId: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
         await engine.clearCanvas(data.roundId, user.id);
       } catch {}
@@ -229,7 +231,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('game:guess', async (data: { roundId: string; text: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const result = await engine.submitGuess(data.roundId, user.id, data.text);
@@ -281,7 +283,7 @@ export function setupSocketHandlers(io: SocketIOServer, prisma: PrismaClient, en
 
     socket.on('state:request', async (data: { roomCode: string }) => {
       try {
-        const user = await prisma.user.findUnique({ where: { firebaseUid: userId } });
+        const user = await getSocketUser();
         if (!user) return;
 
         const code = data.roomCode?.toUpperCase().trim();

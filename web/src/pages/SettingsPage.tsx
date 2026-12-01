@@ -104,7 +104,7 @@ export const SettingsPage: React.FC = () => {
                 <h2 style={profileNameStyle}>{user?.username || 'Player'}</h2>
                 <span style={activeBadgeStyle}>Active</span>
               </div>
-              <p style={profileEmailStyle}>{user?.email || 'player@find11.com'}</p>
+              <p style={profileEmailStyle}>{user?.email || ''}</p>
               {user?.phoneNumber && (
                 <p style={profilePhoneStyle}>{user.phoneNumber}</p>
               )}

@@ -47,14 +47,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 2. Bypass API calls, socket.io, Firebase, Supabase, and telemetry
+  // 2. Bypass API calls, socket.io, Supabase, and external auth/telemetry
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/socket.io/') ||
-    url.hostname.includes('firebase') ||
     url.hostname.includes('supabase') ||
-    url.hostname.includes('google') ||
-    url.hostname.includes('identitytoolkit')
+    url.hostname.includes('google')
   ) {
     return;
   }

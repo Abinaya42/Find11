@@ -2,14 +2,14 @@
 
 class UserModel {
   final String id;
-  final String firebaseUid;
+  final String? supabaseUid;
   final String email;
   final String username;
   final String? avatar;
 
   const UserModel({
     required this.id,
-    required this.firebaseUid,
+    this.supabaseUid,
     required this.email,
     required this.username,
     this.avatar,
@@ -17,7 +17,7 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
         id: json['id'] as String,
-        firebaseUid: json['firebaseUid'] as String,
+        supabaseUid: (json['supabaseUid'] ?? json['firebaseUid']) as String?,
         email: json['email'] as String,
         username: json['username'] as String,
         avatar: json['avatar'] as String?,
@@ -25,7 +25,7 @@ class UserModel {
 
   Map<String, dynamic> toJson() => {
         'id': id,
-        'firebaseUid': firebaseUid,
+        'supabaseUid': supabaseUid,
         'email': email,
         'username': username,
         'avatar': avatar,

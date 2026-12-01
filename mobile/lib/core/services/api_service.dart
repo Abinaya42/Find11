@@ -1,6 +1,7 @@
 ﻿import 'package:dio/dio.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models.dart';
+import '../supabase_config.dart';
 
 class ApiService {
   static const String _baseUrl = String.fromEnvironment(
@@ -20,9 +21,10 @@ class ApiService {
 
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final user = FirebaseAuth.instance.currentUser;
-        if (user != null) {
-          final token = await user.getIdToken();
+        final token = SupabaseConfig.isConfigured
+            ? Supabase.instance.client.auth.currentSession?.accessToken
+            : null;
+        if (token != null) {
           options.headers['Authorization'] = 'Bearer $token';
         }
         handler.next(options);

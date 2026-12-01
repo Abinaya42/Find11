@@ -30,12 +30,11 @@ export const api = axios.create({
   timeout: 30000,
 });
 
-// Attach token to every request
+// Attach Supabase access token to every request
 api.interceptors.request.use(async (config) => {
-  const { auth } = await import('../lib/firebase');
-  const user = auth.currentUser;
-  if (user) {
-    const token = await user.getIdToken();
+  const { getSupabaseAccessToken } = await import('../lib/supabase');
+  const token = await getSupabaseAccessToken();
+  if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;

@@ -1,32 +1,40 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import admin from 'firebase-admin';
-import { verifyFirebaseToken, AuthRequest } from '../middleware/auth';
+import { verifySupabaseToken, AuthRequest } from '../middleware/auth';
+import { findOrLinkPrismaUser } from '../lib/supabase';
 
 export function createAuthRouter(prisma: PrismaClient): Router {
   const router = Router();
 
-  // POST /api/auth/verify — verify Firebase token and upsert user
-  router.post('/verify', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  // POST /api/auth/verify — verify Supabase access token and upsert user
+  router.post('/verify', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      const { uid, email } = req.user!;
+      const { uid, email, username: tokenUsername } = req.user!;
       const { username } = req.body;
 
-      // Get Firebase user for display name
-      const firebaseUser = await admin.auth().getUser(uid);
-      const resolvedUsername = username || firebaseUser.displayName || email?.split('@')[0] || 'Player';
+      const resolvedUsername =
+        (typeof username === 'string' && username.trim()) ||
+        tokenUsername ||
+        email?.split('@')[0] ||
+        'Player';
 
-      const user = await prisma.user.upsert({
-        where: { firebaseUid: uid },
-        create: {
-          firebaseUid: uid,
-          email: email || firebaseUser.email || '',
-          username: resolvedUsername,
-        },
-        update: {
-          email: email || firebaseUser.email || '',
-        },
-      });
+      const existing = await findOrLinkPrismaUser(prisma, uid, email);
+
+      const user = existing
+        ? await prisma.user.update({
+            where: { id: existing.id },
+            data: {
+              supabaseUid: uid,
+              ...(email ? { email } : {}),
+            },
+          })
+        : await prisma.user.create({
+            data: {
+              supabaseUid: uid,
+              email: email || `${uid}@supabase.local`,
+              username: resolvedUsername,
+            },
+          });
 
       res.json({ user });
     } catch (error: any) {
@@ -36,9 +44,9 @@ export function createAuthRouter(prisma: PrismaClient): Router {
   });
 
   // POST /api/auth/update-profile
-  router.post('/update-profile', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  router.post('/update-profile', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
-      const { uid } = req.user!;
+      const { uid, email } = req.user!;
       const { username, phoneNumber } = req.body;
 
       const updateData: { username?: string; phoneNumber?: string | null } = {};
@@ -71,8 +79,14 @@ export function createAuthRouter(prisma: PrismaClient): Router {
         return;
       }
 
+      const existing = await findOrLinkPrismaUser(prisma, uid, email);
+      if (!existing) {
+        res.status(404).json({ error: 'User profile not found.' });
+        return;
+      }
+
       const user = await prisma.user.update({
-        where: { firebaseUid: uid },
+        where: { id: existing.id },
         data: updateData,
       });
 

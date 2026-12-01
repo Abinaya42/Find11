@@ -1,12 +1,12 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { verifyFirebaseToken, AuthRequest } from '../middleware/auth';
+import { verifySupabaseToken, AuthRequest } from '../middleware/auth';
 
 export function createRoomsRouter(prisma: PrismaClient): Router {
   const router = Router();
 
   // GET /api/rooms/:code
-  router.get('/:code', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  router.get('/:code', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       const normalizedCode = (req.params.code || '').trim().toUpperCase();
       const room = await prisma.room.findUnique({

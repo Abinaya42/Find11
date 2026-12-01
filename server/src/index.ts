@@ -6,7 +6,6 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import { PrismaClient } from '@prisma/client';
-import admin from 'firebase-admin';
 
 import { GameEngine } from './game/GameEngine';
 import { setupSocketHandlers } from './socket/handlers';
@@ -14,44 +13,6 @@ import { createAuthRouter } from './routes/auth';
 import { createRoomsRouter } from './routes/rooms';
 import { createUsersRouter } from './routes/users';
 import { createFeedbackRouter } from './routes/feedback';
-
-import fs from 'fs';
-import path from 'path';
-
-let credential: admin.credential.Credential | undefined;
-
-if (process.env.FIREBASE_SERVICE_ACCOUNT_KEY) {
-  const parsedServiceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY);
-  credential = admin.credential.cert(parsedServiceAccount);
-} else if (process.env.FIREBASE_SERVICE_ACCOUNT_BASE64) {
-  const decodedJson = Buffer.from(process.env.FIREBASE_SERVICE_ACCOUNT_BASE64, 'base64').toString('utf8');
-  credential = admin.credential.cert(JSON.parse(decodedJson));
-} else {
-  const possiblePaths = [
-    path.resolve(__dirname, '..', 'serviceAccountKey.json'),
-    path.resolve(__dirname, 'serviceAccountKey.json'),
-    path.resolve(process.cwd(), 'serviceAccountKey.json'),
-    path.resolve(process.cwd(), 'server', 'serviceAccountKey.json'),
-  ];
-  for (const p of possiblePaths) {
-    if (fs.existsSync(p)) {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const localServiceAccount = require(p);
-      credential = admin.credential.cert(localServiceAccount);
-      break;
-    }
-  }
-}
-
-if (!credential) {
-  throw new Error('No Firebase service account credential found.');
-}
-
-admin.initializeApp({
-  credential,
-});
-
-console.log('✅ Firebase Admin initialized');
 
 const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
@@ -140,15 +101,18 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 
-async function ensureUserPhoneColumn(): Promise<void> {
+async function ensureDatabaseSchema(): Promise<void> {
   try {
     await prisma.$executeRawUnsafe('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "phoneNumber" TEXT;');
+    await prisma.$executeRawUnsafe('ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "supabaseUid" TEXT;');
+    await prisma.$executeRawUnsafe('CREATE UNIQUE INDEX IF NOT EXISTS "users_supabaseUid_key" ON "users"("supabaseUid");');
+    await prisma.$executeRawUnsafe('ALTER TABLE "users" ALTER COLUMN "firebaseUid" DROP NOT NULL;');
   } catch (err) {
-    console.warn('Could not auto-verify users.phoneNumber column:', err);
+    console.warn('Could not auto-verify users schema columns:', err);
   }
 }
 
-ensureUserPhoneColumn().finally(() => {
+ensureDatabaseSchema().finally(() => {
   httpServer.listen(PORT, () => {
     console.log(`🚀 Guess 11 server running on port ${PORT}`);
     console.log(`   Health: http://localhost:${PORT}/health`);

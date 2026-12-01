@@ -1,14 +1,15 @@
 import { Request, Response, NextFunction } from 'express';
-import admin from 'firebase-admin';
+import { verifySupabaseAccessToken } from '../lib/supabase';
 
 export interface AuthRequest extends Request {
   user?: {
     uid: string;
     email?: string;
+    username?: string;
   };
 }
 
-export const verifyFirebaseToken = async (
+export const verifySupabaseToken = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
@@ -21,8 +22,12 @@ export const verifyFirebaseToken = async (
 
   const token = authHeader.split('Bearer ')[1];
   try {
-    const decoded = await admin.auth().verifyIdToken(token);
-    req.user = { uid: decoded.uid, email: decoded.email };
+    const decoded = await verifySupabaseAccessToken(token);
+    req.user = {
+      uid: decoded.uid,
+      email: decoded.email,
+      username: decoded.username,
+    };
     next();
   } catch (error: any) {
     res.status(401).json({ error: 'Invalid or expired token.' });

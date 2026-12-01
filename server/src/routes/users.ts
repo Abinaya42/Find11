@@ -1,12 +1,12 @@
 import { Router, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
-import { verifyFirebaseToken, AuthRequest } from '../middleware/auth';
+import { verifySupabaseToken, AuthRequest } from '../middleware/auth';
 
 export function createUsersRouter(prisma: PrismaClient): Router {
   const router = Router();
 
   // GET /api/users/:id/stats
-  router.get('/:id/stats', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  router.get('/:id/stats', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
 
@@ -37,7 +37,7 @@ export function createUsersRouter(prisma: PrismaClient): Router {
   });
 
   // GET /api/users/:id/history
-  router.get('/:id/history', verifyFirebaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
+  router.get('/:id/history', verifySupabaseToken, async (req: AuthRequest, res: Response): Promise<void> => {
     try {
       const { id } = req.params;
       const page = parseInt(req.query.page as string) || 1;

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/providers/providers.dart';
+import '../../../core/supabase_config.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -58,11 +59,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('Account', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
               const SizedBox(height: 8),
-              Text(FirebaseAuth.instance.currentUser?.email ?? '', style: const TextStyle(color: Colors.grey)),
+              Text(SupabaseConfig.isConfigured ? (Supabase.instance.client.auth.currentUser?.email ?? '') : '', style: const TextStyle(color: Colors.grey)),
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: () async {
-                  await FirebaseAuth.instance.signOut();
+                  if (SupabaseConfig.isConfigured) {
+                    await Supabase.instance.client.auth.signOut();
+                  }
                   ref.read(currentUserProvider.notifier).state = null;
                   if (mounted) context.go('/login');
                 },

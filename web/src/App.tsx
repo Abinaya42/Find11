@@ -1,8 +1,7 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
-import { onAuthStateChanged } from 'firebase/auth';
-import { auth } from './lib/firebase';
+import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { useAuthStore } from './stores/authStore';
 import { verifyAndCreateUser } from './services/api';
 import { ProtectedRoute } from './components/ProtectedRoute';
@@ -56,7 +55,7 @@ const FallbackRoute: React.FC = () => {
 };
 
 export const App: React.FC = () => {
-  const { setUser, setFirebaseUser, setAuthInitialized } = useAuthStore();
+  const { setUser, setAuthUser, setAuthInitialized } = useAuthStore();
 
   useEffect(() => {
     // Preserve room code if URL has ?join=, ?room=, ?code=, or /join/:code on initial load
@@ -70,24 +69,55 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (fbUser) => {
-      setFirebaseUser(fbUser);
-      if (fbUser) {
+    let active = true;
+
+    if (!isSupabaseConfigured) {
+      setAuthUser(null);
+      setUser(null);
+      setAuthInitialized(true);
+      return;
+    }
+
+    const syncSession = async (sessionUser: any) => {
+      if (!active) return;
+      setAuthUser(sessionUser ?? null);
+      if (sessionUser) {
         try {
-          const user = await verifyAndCreateUser();
-          setUser(user);
+          const usernameMeta =
+            typeof sessionUser.user_metadata?.username === 'string'
+              ? sessionUser.user_metadata.username
+              : undefined;
+          const user = await verifyAndCreateUser(usernameMeta);
+          if (active) setUser(user);
         } catch {
-          setUser(null);
-        } finally {
-          setAuthInitialized(true);
+          if (active) setUser(null);
         }
       } else {
         setUser(null);
-        setAuthInitialized(true);
       }
+      if (active) setAuthInitialized(true);
+    };
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => syncSession(data.session?.user ?? null))
+      .catch(() => {
+        if (active) {
+          setAuthUser(null);
+          setUser(null);
+          setAuthInitialized(true);
+        }
+      });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      syncSession(session?.user ?? null);
     });
-    return unsub;
-  }, [setUser, setFirebaseUser, setAuthInitialized]);
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [setUser, setAuthUser, setAuthInitialized]);
 
   return (
     <BrowserRouter>

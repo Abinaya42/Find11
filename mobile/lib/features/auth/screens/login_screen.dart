@@ -1,9 +1,10 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/services/api_service.dart';
+import '../../../core/supabase_config.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -29,17 +30,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!SupabaseConfig.isConfigured) {
+      setState(() { _error = 'Supabase is not configured.'; });
+      return;
+    }
     setState(() { _loading = true; _error = null; });
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      await Supabase.instance.client.auth.signInWithPassword(
         email: _emailCtrl.text.trim(),
         password: _passCtrl.text,
       );
       final user = await ref.read(apiServiceProvider).verifyAndCreateUser();
       ref.read(currentUserProvider.notifier).state = user;
       if (mounted) context.go('/home');
-    } on FirebaseAuthException catch (e) {
-      setState(() { _error = _authError(e.code, e.message); });
+    } on AuthException catch (e) {
+      setState(() { _error = _authError(e.message); });
     } catch (e) {
       setState(() { _error = 'Profile/Server sync error: $e'; });
     } finally {
@@ -47,19 +52,18 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
-  String _authError(String code, String? message) {
-    switch (code) {
-      case 'user-not-found':
-        return 'No account found with this email.';
-      case 'wrong-password':
-        return 'Incorrect password. Please try again.';
-      case 'invalid-credential':
-        return 'Invalid email or password.';
-      case 'too-many-requests':
-        return 'Too many attempts. Please try later.';
-      default:
-        return 'Auth error ($code): ${message ?? 'Please try again.'}';
+  String _authError(String message) {
+    final lower = message.toLowerCase();
+    if (lower.contains('invalid login credentials')) {
+      return 'Invalid email or password.';
     }
+    if (lower.contains('email not confirmed')) {
+      return 'Please verify your email address before signing in.';
+    }
+    if (lower.contains('rate limit')) {
+      return 'Too many attempts. Please try later.';
+    }
+    return message.isNotEmpty ? message : 'Please try again.';
   }
 
   @override

@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
-import { auth } from '../lib/firebase';
+import { getSupabaseAccessToken } from '../lib/supabase';
 import { Player } from '../types';
 import { useRoomExitGuard } from '../hooks/useRoomExitGuard';
 import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
@@ -73,14 +73,13 @@ export const LobbyPage: React.FC = () => {
     setInviteLink(getCanonicalInviteUrl(normalizedCode));
 
     const connectAndJoin = async () => {
-      const fbUser = auth.currentUser;
-      if (!fbUser) {
+      const token = await getSupabaseAccessToken();
+      if (cancelled) return;
+      if (!token) {
         allowProgrammaticNavigation();
         navigate('/login');
         return;
       }
-      const token = await fbUser.getIdToken();
-      if (cancelled) return;
 
       const socket = socketService.connect(token);
 

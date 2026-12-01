@@ -1,24 +1,46 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { auth } from '../lib/firebase';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import toast from 'react-hot-toast';
 
 export const EmailVerificationPage: React.FC = () => {
   const navigate = useNavigate();
-  const { resendVerification, logout } = useAuthStore();
+  const { authUser, pendingVerificationEmail, resendVerification, logout } = useAuthStore();
   const [checking, setChecking] = useState(false);
   const [resent, setResent] = useState(false);
 
+  const displayEmail = authUser?.email || pendingVerificationEmail || 'your email address';
+
   const checkVerification = async () => {
-    setChecking(true);
-    await auth.currentUser?.reload();
-    if (auth.currentUser?.emailVerified) {
-      navigate('/home');
-    } else {
-      toast.error('Not verified yet. Check your inbox or spam folder.');
+    if (!isSupabaseConfigured) {
+      toast.error('Supabase is not configured yet.');
+      return;
     }
-    setChecking(false);
+    setChecking(true);
+    try {
+      const { data: sessionData } = await supabase.auth.refreshSession();
+      const verifiedUser = sessionData?.user || (await supabase.auth.getUser()).data?.user;
+
+      if (verifiedUser?.email_confirmed_at) {
+        const pendingRoom =
+          sessionStorage.getItem('find11_pending_room') ||
+          localStorage.getItem('find11_pending_room');
+        if (pendingRoom) {
+          sessionStorage.removeItem('find11_pending_room');
+          localStorage.removeItem('find11_pending_room');
+          navigate(`/lobby/${pendingRoom.toUpperCase()}`, { replace: true });
+        } else {
+          navigate('/home', { replace: true });
+        }
+      } else {
+        toast.error('Not verified yet. Check your inbox or click the confirmation link, then sign in.');
+      }
+    } catch {
+      toast.error('Please verify your email from the link we sent, then sign in.');
+    } finally {
+      setChecking(false);
+    }
   };
 
   return (
@@ -37,7 +59,7 @@ export const EmailVerificationPage: React.FC = () => {
         </p>
 
         <div style={emailBoxStyle}>
-          {auth.currentUser?.email || 'your email address'}
+          {displayEmail}
         </div>
 
         <div style={actionsStyle}>

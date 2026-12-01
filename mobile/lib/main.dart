@@ -2,9 +2,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'firebase_options.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'core/supabase_config.dart';
 
 import 'core/providers/providers.dart';
 import 'features/auth/screens/splash_screen.dart';
@@ -27,11 +26,16 @@ void main() {
     WidgetsFlutterBinding.ensureInitialized();
 
     try {
-      await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      );
+      if (SupabaseConfig.isConfigured) {
+        await Supabase.initialize(
+          url: SupabaseConfig.url,
+          anonKey: SupabaseConfig.anonKey,
+        );
+      } else {
+        debugPrint('Supabase is not configured. Pass --dart-define=SUPABASE_URL and --dart-define=SUPABASE_ANON_KEY.');
+      }
     } catch (e, stack) {
-      debugPrint('Firebase init error: $e\n$stack');
+      debugPrint('Supabase init error: $e\n$stack');
     }
 
     runApp(const ProviderScope(child: GuessLevelApp()));
@@ -43,7 +47,9 @@ void main() {
 final _router = GoRouter(
   initialLocation: '/',
   redirect: (context, state) {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = SupabaseConfig.isConfigured
+        ? Supabase.instance.client.auth.currentUser
+        : null;
     final isPublic = ['/login', '/register', '/forgot-password', '/onboarding', '/'].contains(state.matchedLocation);
     if (user == null && !isPublic) return '/login';
     if (user != null && state.matchedLocation == '/login') return '/home';

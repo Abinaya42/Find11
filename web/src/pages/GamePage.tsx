@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
-import { auth } from '../lib/firebase';
+import { getSupabaseAccessToken } from '../lib/supabase';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { StrokeData, GuessMessage } from '../types';
 import { audioService } from '../services/audio';
@@ -75,13 +75,12 @@ export const GamePage: React.FC = () => {
     socketRef.current = true;
 
     const connectAndSubscribe = async () => {
-      const fbUser = auth.currentUser;
-      if (!fbUser) {
+      const token = await getSupabaseAccessToken();
+      if (!token) {
         allowProgrammaticNavigation();
         navigate('/login');
         return;
       }
-      const token = await fbUser.getIdToken();
       socketService.connect(token);
 
       socketService.requestState(normalizedCode);

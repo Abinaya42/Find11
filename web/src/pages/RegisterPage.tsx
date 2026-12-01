@@ -34,7 +34,20 @@ export const RegisterPage: React.FC = () => {
     setServerError('');
     try {
       await registerUser(data.email, data.password, data.username);
-      navigate('/verify-email');
+      if (useAuthStore.getState().isAuthenticated) {
+        const pendingRoom =
+          sessionStorage.getItem('find11_pending_room') ||
+          localStorage.getItem('find11_pending_room');
+        if (pendingRoom) {
+          sessionStorage.removeItem('find11_pending_room');
+          localStorage.removeItem('find11_pending_room');
+          navigate(`/lobby/${pendingRoom.toUpperCase()}`, { replace: true });
+        } else {
+          navigate('/home', { replace: true });
+        }
+      } else {
+        navigate('/verify-email');
+      }
     } catch (err: any) {
       setServerError(err.message);
     }

@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import nodemailer from 'nodemailer';
 
 const router = Router();
-const RECIPIENT_EMAIL = 'abinayamurugan5275@gmail.com';
+const RECIPIENT_EMAIL = 'plantgreenineriaedutech@gmail.com';
 
 interface FeedbackPayload {
   name?: string;

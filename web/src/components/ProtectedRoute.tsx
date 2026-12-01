@@ -1,7 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
-import { auth } from '../lib/firebase';
 import { extractRoomCodeFromLocation } from '../utils/roomCode';
 
 interface ProtectedRouteProps {
@@ -10,11 +9,10 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireVerified = false }) => {
-  const { isAuthenticated, isAuthInitialized } = useAuthStore();
+  const { isAuthenticated, isAuthInitialized, authUser } = useAuthStore();
   const location = useLocation();
-  const fbUser = auth.currentUser;
 
-  // Wait for initial Firebase auth check to finish before deciding redirection
+  // Wait for initial Supabase session check to finish before deciding redirection
   if (!isAuthInitialized) {
     return (
       <div
@@ -47,7 +45,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
     );
   }
 
-  if (!isAuthenticated || !fbUser) {
+  if (!isAuthenticated || !authUser) {
     // Preserve room code if user arrived from an invite or direct lobby link
     const pendingCode = extractRoomCodeFromLocation(location.pathname, location.search);
     if (pendingCode) {
@@ -61,7 +59,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
     return <Navigate to={`/login?redirect=${redirectPath}`} replace />;
   }
 
-  if (requireVerified && !fbUser.emailVerified) {
+  if (requireVerified && !authUser.email_confirmed_at) {
     return <Navigate to="/verify-email" replace />;
   }
 

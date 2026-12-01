@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/models.dart';
 import '../../../core/providers/providers.dart';
 import '../../../core/services/socket_service.dart';
+import '../../../core/supabase_config.dart';
 
 class CreateRoomScreen extends ConsumerStatefulWidget {
   const CreateRoomScreen({super.key});
@@ -23,13 +24,14 @@ class _CreateRoomScreenState extends ConsumerState<CreateRoomScreen> {
   }
 
   Future<void> _setupSocket() async {
-    final fbUser = FirebaseAuth.instance.currentUser;
-    if (fbUser == null) {
+    final token = SupabaseConfig.isConfigured
+        ? Supabase.instance.client.auth.currentSession?.accessToken
+        : null;
+    if (token == null) {
       context.go('/login');
       return;
     }
-    final token = await fbUser.getIdToken();
-    _socket.connect(token!);
+    _socket.connect(token);
 
     _socket.on('room:created', (data) {
       if (!mounted) return;

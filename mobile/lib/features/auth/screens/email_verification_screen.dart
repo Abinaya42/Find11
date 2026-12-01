@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../core/supabase_config.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   const EmailVerificationScreen({super.key});
@@ -12,18 +13,26 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   bool _checking = false;
 
   Future<void> _checkVerification() async {
+    if (!SupabaseConfig.isConfigured) return;
     setState(() => _checking = true);
-    await FirebaseAuth.instance.currentUser?.reload();
-    if (FirebaseAuth.instance.currentUser?.emailVerified == true) {
-      if (mounted) context.go('/home');
-    } else {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Email not verified yet. Check your inbox.'), backgroundColor: Colors.orange));
+    try {
+      final res = await Supabase.instance.client.auth.refreshSession();
+      if (res.user?.emailConfirmedAt != null) {
+        if (mounted) context.go('/home');
+      } else {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Email not verified yet. Check your inbox.'), backgroundColor: Colors.orange));
+      }
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verify from your inbox link, then sign in.'), backgroundColor: Colors.orange));
     }
     if (mounted) setState(() => _checking = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final email = SupabaseConfig.isConfigured
+        ? Supabase.instance.client.auth.currentUser?.email
+        : null;
     return Scaffold(
       body: SafeArea(
         child: Center(
@@ -36,13 +45,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 const SizedBox(height: 20),
                 const Text('Check Your Email', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 12),
-                Text('We sent a verification link to\n${FirebaseAuth.instance.currentUser?.email}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 15)),
+                Text('We sent a verification link to\n${email ?? 'your email'}', textAlign: TextAlign.center, style: const TextStyle(color: Colors.grey, fontSize: 15)),
                 const SizedBox(height: 32),
                 SizedBox(width: double.infinity, child: ElevatedButton(onPressed: _checking ? null : _checkVerification, style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF6366F1), foregroundColor: Colors.white), child: _checking ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2)) : const Text("I've Verified My Email"))),
                 const SizedBox(height: 10),
-                OutlinedButton(onPressed: () async { await FirebaseAuth.instance.currentUser?.sendEmailVerification(); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verification email resent!'))); }, child: const Text('Resend Email')),
+                OutlinedButton(onPressed: () async { if (email != null) { await Supabase.instance.client.auth.resend(type: OtpType.signup, email: email); ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Verification email resent!'))); } }, child: const Text('Resend Email')),
                 const SizedBox(height: 10),
-                TextButton(onPressed: () async { await FirebaseAuth.instance.signOut(); if (mounted) context.go('/login'); }, child: const Text('Log out', style: TextStyle(color: Colors.grey))),
+                TextButton(onPressed: () async { await Supabase.instance.client.auth.signOut(); if (mounted) context.go('/login'); }, child: const Text('Log out', style: TextStyle(color: Colors.grey))),
               ],
             ),
           ),
