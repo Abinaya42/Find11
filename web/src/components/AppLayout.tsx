@@ -29,13 +29,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           height="22"
           viewBox="0 0 24 24"
           fill="none"
-          stroke={active ? '#15803D' : '#64748B'}
+          stroke={active ? '#22C55E' : '#64748B'}
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
           <path d="M3 10.5 12 3l9 7.5V20a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-9.5z" fill={active ? '#DCFCE7' : 'none'} />
-          <path d="M9 22V12h6v10" stroke={active ? '#15803D' : '#64748B'} strokeWidth="2" />
+          <path d="M9 22V12h6v10" stroke={active ? '#22C55E' : '#64748B'} strokeWidth="2" />
         </svg>
       ),
     },
@@ -48,7 +48,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
           height="22"
           viewBox="0 0 24 24"
           fill="none"
-          stroke={active ? '#15803D' : '#64748B'}
+          stroke={active ? '#22C55E' : '#64748B'}
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -72,7 +72,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                 style={backBtnStyle}
                 aria-label="Go back"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F291E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E293B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 12H5M12 19l-7-7 7-7" />
                 </svg>
               </button>
@@ -94,7 +94,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
               title="Open Leaderboard & Rankings"
               aria-label="Leaderboard"
             >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
                 <path d="M4 22h16" />
@@ -132,7 +132,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
                   onClick={() => navigate(item.path)}
                   style={{
                     ...navBtnStyle,
-                    color: isActive ? '#15803D' : '#64748B',
+                    color: isActive ? '#22C55E' : '#64748B',
                   }}
                 >
                   <div
@@ -166,7 +166,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 const shellStyle: React.CSSProperties = {
   minHeight: '100vh',
   width: '100%',
-  background: '#F1F5F9',
+  background: '#F0FDF4',
   display: 'flex',
   justifyContent: 'center',
 };
@@ -175,17 +175,17 @@ const appContainerStyle: React.CSSProperties = {
   width: '100%',
   maxWidth: 500,
   minHeight: '100vh',
-  background: '#F8FAF9',
+  background: '#F0FDF4',
   display: 'flex',
   flexDirection: 'column',
   position: 'relative',
-  boxShadow: '0 0 24px rgba(0, 0, 0, 0.06)',
+  boxShadow: '0 0 24px rgba(34, 197, 94, 0.08)',
 };
 
 const headerStyle: React.CSSProperties = {
   height: 60,
   background: '#FFFFFF',
-  borderBottom: '1px solid #E2E8F0',
+  borderBottom: '1.5px solid #BBF7D0',
   padding: '0 16px',
   display: 'flex',
   alignItems: 'center',
@@ -223,22 +223,22 @@ const brandBadgeStyle: React.CSSProperties = {
 const brandTitleStyle: React.CSSProperties = {
   fontSize: 19,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   letterSpacing: -0.3,
 };
 
 const headerTitleStyle: React.CSSProperties = {
   fontSize: 17,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
 };
 
 const backBtnStyle: React.CSSProperties = {
   width: 36,
   height: 36,
   borderRadius: 10,
-  background: '#F8FAF9',
-  border: '1px solid #E2E8F0',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -256,7 +256,7 @@ const leaderboardTopBtnStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: 6,
   background: '#F0FDF4',
-  border: '1.5px solid #BBF7D0',
+  border: '1.5px solid #86EFAC',
   padding: '6px 12px',
   borderRadius: 999,
   cursor: 'pointer',
@@ -266,15 +266,15 @@ const leaderboardTopBtnStyle: React.CSSProperties = {
 const leaderboardTopTextStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const settingsBtnStyle: React.CSSProperties = {
   width: 36,
   height: 36,
   borderRadius: 10,
-  background: '#F8FAF9',
-  border: '1px solid #E2E8F0',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -297,7 +297,7 @@ const bottomNavStyle: React.CSSProperties = {
   maxWidth: 500,
   height: 64,
   background: '#FFFFFF',
-  borderTop: '1px solid #E2E8F0',
+  borderTop: '1.5px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-around',

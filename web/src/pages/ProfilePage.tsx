@@ -3,7 +3,6 @@ import { useAuthStore } from '../stores/authStore';
 import { getUserStats, submitFeedback } from '../services/api';
 import { GameStats } from '../types';
 import { AppLayout } from '../components/AppLayout';
-import { notifyTop } from '../stores/notificationStore';
 import toast from 'react-hot-toast';
 
 const CATEGORIES = [
@@ -46,17 +45,6 @@ export const ProfilePage: React.FC = () => {
       setStats(refreshedStats);
       const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       setLastSynced(timeStr);
-
-      // Trigger transient mobile notification alert
-      notifyTop({
-        type: 'live',
-        badge: '🟢 LIVE SYNC',
-        title: 'Player Statistics Synced',
-        message: `Synced with live ledger at ${timeStr}. All match records updated.`,
-        duration: 4000,
-      });
-
-      toast.success('Statistics synced with live server');
     } catch {
       toast.error('Could not sync player statistics');
     } finally {
@@ -80,17 +68,6 @@ export const ProfilePage: React.FC = () => {
       });
       setFeedbackSuccess(true);
       setFeedbackMessage('');
-
-      // Trigger transient confirmation notification
-      notifyTop({
-        type: 'success',
-        badge: '📨 FEEDBACK SENT',
-        title: 'Feedback Received',
-        message: `Your feedback regarding "${category}" has been sent to our team.`,
-        duration: 4000,
-      });
-
-      toast.success('Thank you! Your feedback has been sent.');
     } catch {
       toast.error('Could not send feedback. Please try again.');
     } finally {
@@ -127,7 +104,7 @@ export const ProfilePage: React.FC = () => {
           <div style={statsHeaderWrapStyle}>
             <div style={sectionHeaderLeftStyle}>
               <div style={sectionIconBadgeStyle}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 20V10M12 20V4M6 20v-4" />
                 </svg>
               </div>
@@ -156,7 +133,7 @@ export const ProfilePage: React.FC = () => {
                   height="13"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#15803D"
+                  stroke="#22C55E"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -199,7 +176,7 @@ export const ProfilePage: React.FC = () => {
         <div style={sectionCardStyle}>
           <div style={sectionHeaderStyle}>
             <div style={sectionIconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
               </svg>
             </div>
@@ -216,12 +193,12 @@ export const ProfilePage: React.FC = () => {
           {feedbackSuccess ? (
             <div style={feedbackSuccessBoxStyle}>
               <div style={successMiniBadgeStyle}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </div>
               <div style={{ flex: 1 }}>
-                <strong style={{ fontSize: 13, color: '#15803D', display: 'block' }}>Feedback Sent Successfully</strong>
+                <strong style={{ fontSize: 13, color: '#1E293B', display: 'block' }}>Feedback Sent Successfully</strong>
                 <p style={{ fontSize: 12, color: '#475569', margin: '2px 0 0' }}>Thank you for helping us make Find 11 better!</p>
               </div>
               <button
@@ -252,7 +229,7 @@ export const ProfilePage: React.FC = () => {
                     height="16"
                     viewBox="0 0 24 24"
                     fill="none"
-                    stroke="#15803D"
+                    stroke="#22C55E"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -280,8 +257,8 @@ export const ProfilePage: React.FC = () => {
                           }}
                           style={{
                             ...categoryOptionBtnStyle,
-                            background: isSelected ? '#F0FDF4' : 'transparent',
-                            color: isSelected ? '#15803D' : '#0F291E',
+                            background: isSelected ? '#DCFCE7' : 'transparent',
+                            color: isSelected ? '#1E293B' : '#475569',
                             fontWeight: isSelected ? 700 : 500,
                           }}
                         >
@@ -338,8 +315,8 @@ const profileCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '20px 16px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   alignItems: 'center',
   gap: 16,
@@ -360,7 +337,7 @@ const avatarBadgeStyle: React.CSSProperties = {
   justifyContent: 'center',
   fontSize: 20,
   fontWeight: 800,
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const logoMiniBadgeStyle: React.CSSProperties = {
@@ -393,7 +370,7 @@ const profileInfoStyle: React.CSSProperties = {
 const usernameStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   lineHeight: 1.2,
 };
 
@@ -418,28 +395,28 @@ const roleBadgeStyle: React.CSSProperties = {
   padding: '3px 8px',
   borderRadius: 6,
   background: '#F0FDF4',
-  border: '1px solid #DCFCE7',
+  border: '1px solid #86EFAC',
   fontSize: 11,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const winnerBadgeStyle: React.CSSProperties = {
   padding: '3px 8px',
   borderRadius: 6,
-  background: '#FEF9C3',
-  border: '1px solid #FEF08A',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   fontSize: 11,
   fontWeight: 700,
-  color: '#854D0E',
+  color: '#1E293B',
 };
 
 const sectionCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '18px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
@@ -480,7 +457,7 @@ const sectionIconBadgeStyle: React.CSSProperties = {
 const sectionTitleStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   lineHeight: 1.2,
 };
 
@@ -510,7 +487,7 @@ const syncBtnStyle: React.CSSProperties = {
   gap: 5,
   background: '#F0FDF4',
   border: '1px solid #86EFAC',
-  color: '#15803D',
+  color: '#1E293B',
   borderRadius: 8,
   padding: '4px 10px',
   fontSize: 11,
@@ -525,8 +502,8 @@ const statsGridStyle: React.CSSProperties = {
 };
 
 const statBoxStyle: React.CSSProperties = {
-  background: '#F8FAF9',
-  border: '1px solid #DCFCE7',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   borderRadius: 12,
   padding: '14px 12px',
   display: 'flex',
@@ -538,7 +515,7 @@ const statBoxStyle: React.CSSProperties = {
 const statNumberStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#15803D',
+  color: '#22C55E',
   fontVariantNumeric: 'tabular-nums',
   letterSpacing: '-0.3px',
 };
@@ -572,7 +549,7 @@ const fieldLabelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 12,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   marginBottom: 6,
 };
 
@@ -580,8 +557,8 @@ const categoryAccordionHeaderStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 44,
   borderRadius: 10,
-  border: '1.5px solid #BBF7D0',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '6px 12px',
   display: 'flex',
   alignItems: 'center',
@@ -598,7 +575,7 @@ const categoryBadgeRowStyle: React.CSSProperties = {
 
 const categoryBadgeStyle: React.CSSProperties = {
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   fontSize: 12,
   fontWeight: 700,
   padding: '3px 8px',
@@ -614,13 +591,13 @@ const tapToChangeTextStyle: React.CSSProperties = {
 const categoryDropdownListStyle: React.CSSProperties = {
   marginTop: 6,
   background: '#FFFFFF',
-  border: '1.5px solid #DCFCE7',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 10,
   padding: 4,
   display: 'flex',
   flexDirection: 'column',
   gap: 2,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
+  boxShadow: '0 4px 12px rgba(34, 197, 94, 0.08)',
 };
 
 const categoryOptionBtnStyle: React.CSSProperties = {
@@ -640,11 +617,11 @@ const categoryOptionBtnStyle: React.CSSProperties = {
 const feedbackTextareaStyle: React.CSSProperties = {
   width: '100%',
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '10px 12px',
   fontSize: 13,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   fontFamily: 'inherit',
   resize: 'vertical',
@@ -689,7 +666,7 @@ const sendAnotherBtnStyle: React.CSSProperties = {
   borderRadius: 8,
   background: '#FFFFFF',
   border: '1px solid #86EFAC',
-  color: '#15803D',
+  color: '#1E293B',
   fontSize: 12,
   fontWeight: 700,
   cursor: 'pointer',

@@ -7,19 +7,19 @@
 }
 
 :root {
-  --bg-page: #F8FAF9;
+  --bg-page: #F0FDF4;
   --bg-card: #FFFFFF;
   --bg-elevated: #F0FDF4;
   --bg-hover: #DCFCE7;
-  --text-primary: #0F291E;
+  --text-primary: #1E293B;
   --text-secondary: #475569;
   --text-muted: #64748B;
-  --border-subtle: #E2E8F0;
+  --border-subtle: #BBF7D0;
   --border-green: #BBF7D0;
   --border-forest: #86EFAC;
   --accent-green: #22C55E;
-  --accent-dark: #15803D;
-  --accent-emerald: #10B981;
+  --accent-dark: #22C55E;
+  --accent-emerald: #4ADE80;
 }
 
 body {
@@ -67,7 +67,7 @@ h3,
 .sketch-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(34, 197, 94, 0.35);
-  background: #16A34A;
+  background: #4ADE80;
 }
 
 .sketch-btn:active:not(:disabled) {
@@ -122,37 +122,4 @@ input:focus-visible {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--accent-green);
-}
-
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translateY(-28px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes collapseWidth {
-  from {
-    width: 100%;
-  }
-  to {
-    width: 0%;
-  }
-}
-
-/* Mobile-only transient top notification (< 768px) */
-.mobile-only-top-notification {
-  display: flex !important;
-}
-
-@media (min-width: 768px) {
-  .mobile-only-top-notification {
-    display: none !important;
-    visibility: hidden !important;
-    pointer-events: none !important;
-  }
 }

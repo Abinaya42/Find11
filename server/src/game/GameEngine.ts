@@ -41,9 +41,12 @@ export class GameEngine {
   // ─── Room Management ───────────────────────────────────────────────────────
 
   async createRoom(userId: string, username: string, socketId: string): Promise<{ room: RoomState; dbRoom: any }> {
-    // Generate unique room code
+    // Generate unique uppercase letters-only room code (checked against active rooms and DB)
     let code = generateRoomCode();
-    while (this.rooms.has(code)) {
+    while (
+      this.rooms.has(code) ||
+      (await this.prisma.room.findUnique({ where: { code }, select: { id: true } }))
+    ) {
       code = generateRoomCode();
     }
 
@@ -99,6 +102,9 @@ export class GameEngine {
     socketId: string
   ): Promise<{ success: boolean; error?: string; room?: RoomState }> {
     const code = (rawCode || '').trim().toUpperCase();
+    if (!/^[A-Z]{6}$/.test(code)) {
+      return { success: false, error: 'Invalid room code. Enter 6 letters (A-Z).' };
+    }
     const room = this.rooms.get(code);
 
     if (!room) {

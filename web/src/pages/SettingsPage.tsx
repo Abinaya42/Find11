@@ -11,6 +11,7 @@ export const SettingsPage: React.FC = () => {
   const { user, logout, setUser } = useAuthStore();
   const [nickname, setNickname] = useState(user?.username || '');
   const [saving, setSaving] = useState(false);
+  const [nicknameSaved, setNicknameSaved] = useState(false);
   const [musicEnabled, setMusicEnabled] = useState<boolean>(() => {
     const saved = localStorage.getItem('find11_music_enabled');
     return saved !== null ? saved === 'true' : true;
@@ -26,9 +27,6 @@ export const SettingsPage: React.FC = () => {
     const nextVal = !musicEnabled;
     setMusicEnabled(nextVal);
     audioService.setMusicEnabled(nextVal);
-    toast.success(nextVal ? 'Game Music: ON' : 'Game Music: OFF', {
-      icon: nextVal ? '🎵' : '🔇',
-    });
   };
 
   const saveNickname = async () => {
@@ -42,10 +40,12 @@ export const SettingsPage: React.FC = () => {
       return;
     }
     setSaving(true);
+    setNicknameSaved(false);
     try {
       const updated = await updateProfile(cleanNick);
       setUser(updated);
-      toast.success('Nickname updated successfully!');
+      setNicknameSaved(true);
+      setTimeout(() => setNicknameSaved(false), 2500);
     } catch {
       toast.error('Could not update nickname. Please try again.');
     } finally {
@@ -81,7 +81,7 @@ export const SettingsPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
               </svg>
             </div>
@@ -110,7 +110,7 @@ export const SettingsPage: React.FC = () => {
                 cursor: saving ? 'not-allowed' : 'pointer',
               }}
             >
-              {saving ? 'Saving...' : 'Save Nickname'}
+              {saving ? 'Saving...' : nicknameSaved ? 'Saved' : 'Save Nickname'}
             </button>
           </div>
         </div>
@@ -119,7 +119,7 @@ export const SettingsPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 18V5l12-2v13"></path>
                 <circle cx="6" cy="18" r="3"></circle>
                 <circle cx="18" cy="16" r="3"></circle>
@@ -159,7 +159,7 @@ export const SettingsPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={cardHeaderStyle}>
             <div style={iconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="12" cy="12" r="10"></circle>
                 <line x1="12" y1="8" x2="12" y2="12"></line>
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
@@ -168,7 +168,7 @@ export const SettingsPage: React.FC = () => {
             <div>
               <h2 style={cardTitleStyle}>Account</h2>
               <p style={cardSubtitleStyle}>
-                Signed in as <strong style={{ color: '#0F291E' }}>{user?.email}</strong>
+                Signed in as <strong style={{ color: '#1E293B' }}>{user?.email}</strong>
               </p>
             </div>
           </div>
@@ -196,8 +196,8 @@ const cardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '20px 18px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   flexDirection: 'column',
   gap: 16,
@@ -214,7 +214,7 @@ const avatarStyle: React.CSSProperties = {
   height: 52,
   borderRadius: 14,
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -233,13 +233,13 @@ const profileNameRowStyle: React.CSSProperties = {
 const profileNameStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: 0,
 };
 
 const activeBadgeStyle: React.CSSProperties = {
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   fontSize: 11,
   fontWeight: 700,
   padding: '2px 8px',
@@ -265,7 +265,7 @@ const iconBadgeStyle: React.CSSProperties = {
   height: 36,
   borderRadius: 10,
   background: '#F0FDF4',
-  border: '1px solid #DCFCE7',
+  border: '1px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -275,7 +275,7 @@ const iconBadgeStyle: React.CSSProperties = {
 const cardTitleStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: 0,
 };
 
@@ -297,11 +297,11 @@ const inputStyle: React.CSSProperties = {
   flex: '1 1 200px',
   height: 44,
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '0 14px',
   fontSize: 14,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   boxSizing: 'border-box',
 };
@@ -324,9 +324,9 @@ const musicControlRowStyle: React.CSSProperties = {
   alignItems: 'center',
   justifyContent: 'space-between',
   padding: '14px 16px',
-  background: '#F8FAF9',
+  background: '#F0FDF4',
   borderRadius: 12,
-  border: '1px solid #E2E8F0',
+  border: '1px solid #BBF7D0',
   gap: 12,
 };
 
@@ -339,7 +339,7 @@ const musicInfoWrapStyle: React.CSSProperties = {
 const musicStateBadgeStyle = (enabled: boolean): React.CSSProperties => ({
   fontSize: 13,
   fontWeight: 800,
-  color: enabled ? '#15803D' : '#64748B',
+  color: enabled ? '#22C55E' : '#64748B',
 });
 
 const musicDescStyle: React.CSSProperties = {
@@ -374,9 +374,9 @@ const logoutBtnStyle: React.CSSProperties = {
   width: '100%',
   height: 44,
   borderRadius: 10,
-  background: '#FFF1F2',
-  border: '1.5px solid #FECDD3',
-  color: '#BE123C',
+  background: '#FFFFFF',
+  border: '1.5px solid #86EFAC',
+  color: '#1E293B',
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',

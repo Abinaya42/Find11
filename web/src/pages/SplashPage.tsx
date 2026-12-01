@@ -57,7 +57,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 20,
-  background: '#F8FAF9',
+  background: '#F0FDF4',
 };
 
 const cardStyle: React.CSSProperties = {
@@ -66,9 +66,9 @@ const cardStyle: React.CSSProperties = {
   width: '100%',
   textAlign: 'center',
   background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 24,
-  boxShadow: '0 8px 30px rgba(34, 197, 94, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04)',
+  boxShadow: '0 8px 30px rgba(34, 197, 94, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04)',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -97,7 +97,7 @@ const logoImgStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 32,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   letterSpacing: -0.5,
   margin: '0 0 4px',
   lineHeight: 1.1,
@@ -125,7 +125,7 @@ const taglineBadgeStyle: React.CSSProperties = {
   padding: '4px 14px',
   fontSize: 12,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const loaderWrapStyle: React.CSSProperties = {

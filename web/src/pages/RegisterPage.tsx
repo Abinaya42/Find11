@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '../stores/authStore';
-import toast from 'react-hot-toast';
 
 const schema = z.object({
   username: z
@@ -35,7 +34,6 @@ export const RegisterPage: React.FC = () => {
     setServerError('');
     try {
       await registerUser(data.email, data.password, data.username);
-      toast.success('Account created. Check your email to verify.');
       navigate('/verify-email');
     } catch (err: any) {
       setServerError(err.message);
@@ -124,7 +122,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 16,
-  backgroundColor: '#F8FAF9',
+  backgroundColor: '#F0FDF4',
 };
 
 const cardStyle: React.CSSProperties = {
@@ -132,9 +130,9 @@ const cardStyle: React.CSSProperties = {
   maxWidth: 420,
   width: '100%',
   backgroundColor: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 20,
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+  boxShadow: '0 4px 20px rgba(34, 197, 94, 0.08)',
 };
 
 const headerWrapStyle: React.CSSProperties = {
@@ -158,7 +156,7 @@ const logoBadgeStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '0 0 4px',
 };
 
@@ -178,7 +176,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   marginBottom: 5,
 };
 
@@ -186,10 +184,10 @@ const inputStyle = (err: boolean) => ({
   width: '100%',
   padding: '11px 14px',
   borderRadius: 10,
-  border: `1.5px solid ${err ? '#EF4444' : '#CBD5E1'}`,
-  background: '#F8FAF9',
+  border: `1.5px solid ${err ? '#EF4444' : '#86EFAC'}`,
+  background: '#F0FDF4',
   fontSize: 14,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   boxSizing: 'border-box' as const,
 });
@@ -234,7 +232,7 @@ const footerTextStyle: React.CSSProperties = {
 };
 
 const loginLinkStyle: React.CSSProperties = {
-  color: '#15803D',
+  color: '#22C55E',
   fontWeight: 700,
   textDecoration: 'none',
 };

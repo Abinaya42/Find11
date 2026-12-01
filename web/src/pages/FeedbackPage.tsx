@@ -79,7 +79,7 @@ export const FeedbackPage: React.FC = () => {
           {submitted ? (
             <div style={successContainerStyle}>
               <div style={successIconBadgeStyle}>
-                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </div>
@@ -116,7 +116,7 @@ export const FeedbackPage: React.FC = () => {
                       height="18"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#15803D"
+                      stroke="#22C55E"
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -142,14 +142,14 @@ export const FeedbackPage: React.FC = () => {
                           onClick={() => handleSelectCategory(cat)}
                           style={{
                             ...accordionOptionItemStyle,
-                            background: isSelected ? '#F0FDF4' : 'transparent',
-                            color: isSelected ? '#15803D' : '#0F291E',
+                            background: isSelected ? '#DCFCE7' : 'transparent',
+                            color: isSelected ? '#1E293B' : '#475569',
                             fontWeight: isSelected ? 700 : 500,
                           }}
                         >
                           <span>{cat}</span>
                           {isSelected && (
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                               <polyline points="20 6 9 17 4 12"></polyline>
                             </svg>
                           )}
@@ -236,7 +236,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 14,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   marginBottom: 8,
 };
 
@@ -257,8 +257,8 @@ const accordionHeaderBtnStyle: React.CSSProperties = {
   width: '100%',
   minHeight: 46,
   borderRadius: 12,
-  border: '1.5px solid #BBF7D0',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '8px 14px',
   display: 'flex',
   alignItems: 'center',
@@ -276,7 +276,7 @@ const accordionLeftStyle: React.CSSProperties = {
 
 const accordionSelectedBadgeStyle: React.CSSProperties = {
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   fontSize: 13,
   fontWeight: 700,
   padding: '4px 10px',
@@ -299,13 +299,13 @@ const chevronWrapStyle: React.CSSProperties = {
 const accordionOptionsListStyle: React.CSSProperties = {
   marginTop: 6,
   background: '#FFFFFF',
-  border: '1.5px solid #DCFCE7',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 12,
   padding: 6,
   display: 'flex',
   flexDirection: 'column',
   gap: 4,
-  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.04)',
+  boxShadow: '0 4px 12px rgba(34, 197, 94, 0.08)',
 };
 
 const accordionOptionItemStyle: React.CSSProperties = {
@@ -325,11 +325,11 @@ const accordionOptionItemStyle: React.CSSProperties = {
 const textareaStyle: React.CSSProperties = {
   width: '100%',
   borderRadius: 12,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '12px 14px',
   fontSize: 14,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   fontFamily: 'inherit',
   resize: 'vertical',
@@ -346,11 +346,11 @@ const inputStyle: React.CSSProperties = {
   width: '100%',
   height: 42,
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '0 12px',
   fontSize: 13,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   boxSizing: 'border-box',
 };
@@ -404,7 +404,7 @@ const successIconBadgeStyle: React.CSSProperties = {
 const successTitleStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
 };
 
 const successMessageStyle: React.CSSProperties = {
@@ -420,7 +420,7 @@ const sendAnotherBtnStyle: React.CSSProperties = {
   borderRadius: 10,
   background: '#F0FDF4',
   border: '1.5px solid #22C55E',
-  color: '#15803D',
+  color: '#1E293B',
   fontSize: 14,
   fontWeight: 700,
   cursor: 'pointer',

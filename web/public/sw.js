@@ -1,5 +1,5 @@
 // Find 11 PWA Service Worker
-const CACHE_NAME = 'find11-pwa-v1';
+const CACHE_NAME = 'find11-pwa-v2';
 
 // Static assets to precache for offline shell
 const PRECACHE_ASSETS = [

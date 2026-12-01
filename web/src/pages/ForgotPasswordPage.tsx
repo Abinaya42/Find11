@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '../stores/authStore';
-import toast from 'react-hot-toast';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -27,7 +26,6 @@ export const ForgotPasswordPage: React.FC = () => {
     try {
       await forgotPassword(data.email);
       setSent(true);
-      toast.success('Password reset email sent.');
     } catch (err: any) {
       setServerError(err.message);
     }
@@ -39,7 +37,7 @@ export const ForgotPasswordPage: React.FC = () => {
         <div style={cardStyle}>
           <div style={{ textAlign: 'center' }}>
             <div style={badgeStyle}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="4" width="20" height="16" rx="2" />
                 <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
               </svg>
@@ -67,7 +65,7 @@ export const ForgotPasswordPage: React.FC = () => {
       <div style={cardStyle}>
         <div style={{ textAlign: 'center', marginBottom: 22 }}>
           <div style={badgeStyle}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="7.5" cy="15.5" r="5.5" />
               <path d="m21 2-9.6 9.6" />
               <path d="m15.5 7.5 3 3L22 7l-3-3" />
@@ -99,8 +97,8 @@ export const ForgotPasswordPage: React.FC = () => {
             disabled={isLoading}
             style={{
               ...primaryBtnStyle,
-              background: isLoading ? '#143827' : '#22C55E',
-              color: isLoading ? '#86EFAC' : '#05160E',
+              background: isLoading ? '#86EFAC' : '#22C55E',
+              color: '#FFFFFF',
               cursor: isLoading ? 'not-allowed' : 'pointer',
             }}
           >
@@ -124,7 +122,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 16,
-  backgroundColor: '#F8FAF9',
+  backgroundColor: '#F0FDF4',
 };
 
 const cardStyle: React.CSSProperties = {
@@ -132,9 +130,9 @@ const cardStyle: React.CSSProperties = {
   maxWidth: 420,
   width: '100%',
   backgroundColor: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 20,
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+  boxShadow: '0 4px 20px rgba(34, 197, 94, 0.08)',
 };
 
 const badgeStyle: React.CSSProperties = {
@@ -152,7 +150,7 @@ const badgeStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '0 0 6px',
 };
 
@@ -173,7 +171,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   marginBottom: 6,
 };
 
@@ -181,10 +179,10 @@ const inputStyle = (err: boolean) => ({
   width: '100%',
   padding: '11px 14px',
   borderRadius: 10,
-  border: `1.5px solid ${err ? '#EF4444' : '#CBD5E1'}`,
-  background: '#F8FAF9',
+  border: `1.5px solid ${err ? '#EF4444' : '#86EFAC'}`,
+  background: '#F0FDF4',
   fontSize: 14,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   boxSizing: 'border-box' as const,
 });
@@ -229,7 +227,7 @@ const footerLinkWrapStyle: React.CSSProperties = {
 };
 
 const footerLinkStyle: React.CSSProperties = {
-  color: '#15803D',
+  color: '#22C55E',
   fontWeight: 700,
   textDecoration: 'none',
 };

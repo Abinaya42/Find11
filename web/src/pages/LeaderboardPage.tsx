@@ -74,7 +74,7 @@ export const LeaderboardPage: React.FC = () => {
         {/* User Rank Summary Header */}
         <div style={summaryCardStyle}>
           <div style={trophyBadgeStyle}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
               <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
               <path d="M4 22h16" />
@@ -98,7 +98,7 @@ export const LeaderboardPage: React.FC = () => {
             {leaderboard[1] && (
               <div style={podiumColStyle}>
                 <span style={podiumCrownStyle}>🥈</span>
-                <div style={podiumPillStyle('#E2E8F0', '#475569')}>
+                <div style={podiumPillStyle('#DCFCE7', '#1E293B')}>
                   <span style={podiumRankStyle}>2nd</span>
                   <span style={podiumNameStyle}>{leaderboard[1].username}</span>
                   <span style={podiumPtsStyle}>{leaderboard[1].points} pts</span>
@@ -110,10 +110,10 @@ export const LeaderboardPage: React.FC = () => {
             {leaderboard[0] && (
               <div style={{ ...podiumColStyle, marginTop: -8 }}>
                 <span style={podiumCrownStyle}>🥇</span>
-                <div style={podiumPillStyle('#FEF08A', '#854D0E', true)}>
+                <div style={podiumPillStyle('#22C55E', '#FFFFFF', true)}>
                   <span style={podiumRankStyle}>1st</span>
-                  <span style={podiumNameStyle}>{leaderboard[0].username}</span>
-                  <span style={podiumPtsStyle}>{leaderboard[0].points} pts</span>
+                  <span style={{ ...podiumNameStyle, color: '#FFFFFF' }}>{leaderboard[0].username}</span>
+                  <span style={{ ...podiumPtsStyle, color: '#DCFCE7' }}>{leaderboard[0].points} pts</span>
                 </div>
               </div>
             )}
@@ -122,7 +122,7 @@ export const LeaderboardPage: React.FC = () => {
             {leaderboard[2] && (
               <div style={podiumColStyle}>
                 <span style={podiumCrownStyle}>🥉</span>
-                <div style={podiumPillStyle('#FED7AA', '#9A3412')}>
+                <div style={podiumPillStyle('#F0FDF4', '#1E293B')}>
                   <span style={podiumRankStyle}>3rd</span>
                   <span style={podiumNameStyle}>{leaderboard[2].username}</span>
                   <span style={podiumPtsStyle}>{leaderboard[2].points} pts</span>
@@ -135,8 +135,8 @@ export const LeaderboardPage: React.FC = () => {
         {/* Full Leaderboard List */}
         <div style={listCardStyle}>
           <div style={listHeaderStyle}>
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0F291E' }}>Rank &amp; Player</span>
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0F291E' }}>Score</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#1E293B' }}>Rank &amp; Player</span>
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#1E293B' }}>Score</span>
           </div>
 
           {loading ? (
@@ -154,7 +154,7 @@ export const LeaderboardPage: React.FC = () => {
                     style={{
                       ...rowStyle,
                       background: item.isCurrentUser ? '#F0FDF4' : '#FFFFFF',
-                      border: item.isCurrentUser ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
+                      border: item.isCurrentUser ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
                     }}
                   >
                     <div style={rankLeftStyle}>
@@ -162,19 +162,14 @@ export const LeaderboardPage: React.FC = () => {
                         style={{
                           ...rankBadgeStyle,
                           background: isFirst
-                            ? '#FEF08A'
+                            ? '#22C55E'
                             : isSecond
-                            ? '#E2E8F0'
+                            ? '#DCFCE7'
                             : isThird
-                            ? '#FED7AA'
-                            : '#F8FAF9',
-                          color: isFirst
-                            ? '#854D0E'
-                            : isSecond
-                            ? '#475569'
-                            : isThird
-                            ? '#9A3412'
-                            : '#64748B',
+                            ? '#F0FDF4'
+                            : '#FFFFFF',
+                          border: '1px solid #86EFAC',
+                          color: isFirst ? '#FFFFFF' : '#1E293B',
                         }}
                       >
                         {isFirst ? '🥇 1st' : isSecond ? '🥈 2nd' : isThird ? '🥉 3rd' : `#${item.rank}`}
@@ -193,7 +188,7 @@ export const LeaderboardPage: React.FC = () => {
             </div>
           ) : (
             <div style={emptyStyle}>
-              <p style={{ fontWeight: 700, color: '#0F291E', margin: 0 }}>No rankings recorded yet</p>
+              <p style={{ fontWeight: 700, color: '#1E293B', margin: 0 }}>No rankings recorded yet</p>
               <p style={{ fontSize: 13, color: '#64748B', marginTop: 4 }}>Play a match to establish the leaderboard!</p>
             </div>
           )}
@@ -214,8 +209,8 @@ const summaryCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '18px 16px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   alignItems: 'center',
   gap: 14,
@@ -236,7 +231,7 @@ const trophyBadgeStyle: React.CSSProperties = {
 const summaryTitleStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   lineHeight: 1.2,
 };
 
@@ -270,10 +265,10 @@ const podiumCrownStyle: React.CSSProperties = {
 const podiumPillStyle = (bg: string, color: string, isWinner = false): React.CSSProperties => ({
   width: '100%',
   padding: isWinner ? '14px 8px' : '10px 6px',
-  background: '#FFFFFF',
-  border: `1.5px solid ${isWinner ? '#22C55E' : '#E2E8F0'}`,
+  background: bg,
+  border: `1.5px solid ${isWinner ? '#22C55E' : '#86EFAC'}`,
   borderRadius: 12,
-  boxShadow: isWinner ? '0 4px 12px rgba(34, 197, 94, 0.15)' : '0 2px 6px rgba(0,0,0,0.03)',
+  boxShadow: isWinner ? '0 4px 12px rgba(34, 197, 94, 0.2)' : '0 2px 6px rgba(34, 197, 94, 0.06)',
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -291,7 +286,7 @@ const podiumRankStyle: React.CSSProperties = {
 const podiumNameStyle: React.CSSProperties = {
   fontSize: 13,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -301,15 +296,15 @@ const podiumNameStyle: React.CSSProperties = {
 const podiumPtsStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 800,
-  color: '#15803D',
+  color: '#22C55E',
 };
 
 const listCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '16px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   flexDirection: 'column',
   gap: 12,
@@ -319,7 +314,7 @@ const listHeaderStyle: React.CSSProperties = {
   display: 'flex',
   justifyContent: 'space-between',
   padding: '0 4px 8px',
-  borderBottom: '1px solid #E2E8F0',
+  borderBottom: '1px solid #DCFCE7',
 };
 
 const rowsWrapStyle: React.CSSProperties = {
@@ -356,7 +351,7 @@ const rankBadgeStyle: React.CSSProperties = {
 const nameStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   display: 'flex',
   alignItems: 'center',
   gap: 6,
@@ -369,7 +364,7 @@ const youTagStyle: React.CSSProperties = {
   fontSize: 11,
   fontWeight: 700,
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   padding: '1px 6px',
   borderRadius: 4,
 };
@@ -377,7 +372,7 @@ const youTagStyle: React.CSSProperties = {
 const ptsStyle: React.CSSProperties = {
   fontSize: 14,
   fontWeight: 800,
-  color: '#15803D',
+  color: '#22C55E',
   flexShrink: 0,
 };
 

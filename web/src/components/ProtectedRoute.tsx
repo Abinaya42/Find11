@@ -23,9 +23,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          background: '#F8FAF9',
+          background: '#F0FDF4',
           fontFamily: 'Inter, system-ui, sans-serif',
-          color: '#0F291E',
+          color: '#1E293B',
           gap: 12,
         }}
       >
@@ -34,12 +34,12 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requir
             width: 36,
             height: 36,
             border: '3px solid #DCFCE7',
-            borderTopColor: '#15803D',
+            borderTopColor: '#22C55E',
             borderRadius: '50%',
             animation: 'spin 0.8s linear infinite',
           }}
         />
-        <span style={{ fontSize: 13, fontWeight: 600, color: '#15803D' }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: '#22C55E' }}>
           Connecting to room...
         </span>
       </div>

@@ -35,7 +35,7 @@ export const HomePage: React.FC = () => {
 
   const handleJoin = () => {
     const code = joinCode.trim().toUpperCase();
-    if (code.length !== 6) return;
+    if (!/^[A-Z]{6}$/.test(code)) return;
     navigate(`/lobby/${code}`);
   };
 
@@ -57,7 +57,7 @@ export const HomePage: React.FC = () => {
         <div style={createRoomCardStyle}>
           <div style={createCardHeaderStyle}>
             <div style={createIconBadgeStyle}>
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 5v14M5 12h14" />
               </svg>
             </div>
@@ -76,7 +76,7 @@ export const HomePage: React.FC = () => {
         <div style={joinRoomCardStyle}>
           <div style={joinHeaderStyle}>
             <div style={joinIconBadgeStyle}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <rect x="2" y="6" width="20" height="12" rx="2"></rect>
                 <path d="M6 12h4m-2-2v4"></path>
                 <circle cx="17" cy="12" r="1"></circle>
@@ -84,15 +84,15 @@ export const HomePage: React.FC = () => {
             </div>
             <div>
               <h2 style={cardHeadingStyle}>Join Room</h2>
-              <p style={cardDescStyle}>Enter the 6-character room code to join</p>
+              <p style={cardDescStyle}>Enter the 6-letter room code to join</p>
             </div>
           </div>
 
           <div style={joinFormRowStyle}>
             <input
               value={joinCode}
-              onChange={(e) => setJoinCode(e.target.value.toUpperCase().slice(0, 6))}
-              placeholder="e.g. ABC123"
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6))}
+              placeholder="E.G. KMPWRX"
               maxLength={6}
               style={codeInputStyle}
               onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
@@ -100,12 +100,12 @@ export const HomePage: React.FC = () => {
             />
             <button
               onClick={handleJoin}
-              disabled={joinCode.length !== 6}
+              disabled={!/^[A-Z]{6}$/.test(joinCode)}
               style={{
                 ...joinBtnStyle,
-                background: joinCode.length === 6 ? '#22C55E' : '#E2E8F0',
-                color: joinCode.length === 6 ? '#FFFFFF' : '#94A3B8',
-                cursor: joinCode.length === 6 ? 'pointer' : 'not-allowed',
+                background: /^[A-Z]{6}$/.test(joinCode) ? '#22C55E' : '#DCFCE7',
+                color: /^[A-Z]{6}$/.test(joinCode) ? '#FFFFFF' : '#64748B',
+                cursor: /^[A-Z]{6}$/.test(joinCode) ? 'pointer' : 'not-allowed',
               }}
             >
               Join
@@ -117,7 +117,7 @@ export const HomePage: React.FC = () => {
         <div style={statusSectionCardStyle}>
           <div style={statusHeaderStyle}>
             <div style={statusIconBadgeStyle}>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="18" y1="20" x2="18" y2="10"></line>
                 <line x1="12" y1="20" x2="12" y2="4"></line>
                 <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -164,8 +164,8 @@ const brandHeaderCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '16px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   alignItems: 'center',
   gap: 14,
@@ -193,7 +193,7 @@ const logoImgStyle: React.CSSProperties = {
 const greetingTitleStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   lineHeight: 1.2,
 };
 
@@ -234,7 +234,7 @@ const createIconBadgeStyle: React.CSSProperties = {
 const cardHeadingStyle: React.CSSProperties = {
   fontSize: 17,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   lineHeight: 1.2,
 };
 
@@ -265,8 +265,8 @@ const joinRoomCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '18px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
@@ -283,7 +283,7 @@ const joinIconBadgeStyle: React.CSSProperties = {
   height: 36,
   borderRadius: 10,
   background: '#F0FDF4',
-  border: '1px solid #DCFCE7',
+  border: '1px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -299,13 +299,13 @@ const codeInputStyle: React.CSSProperties = {
   flex: 1,
   height: 44,
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '0 14px',
   fontSize: 15,
   fontWeight: 700,
   letterSpacing: 2,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   textTransform: 'uppercase',
 };
@@ -327,8 +327,8 @@ const statusSectionCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '18px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   display: 'flex',
   flexDirection: 'column',
   gap: 14,
@@ -353,7 +353,7 @@ const statusIconBadgeStyle: React.CSSProperties = {
 const sectionHeadingStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
 };
 
 const statsGridStyle: React.CSSProperties = {
@@ -363,8 +363,8 @@ const statsGridStyle: React.CSSProperties = {
 };
 
 const statBoxStyle: React.CSSProperties = {
-  background: '#F8FAF9',
-  border: '1px solid #DCFCE7',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   borderRadius: 12,
   padding: '14px 12px',
   display: 'flex',
@@ -376,7 +376,7 @@ const statBoxStyle: React.CSSProperties = {
 const statNumberStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#15803D',
+  color: '#22C55E',
 };
 
 const statLabelStyle: React.CSSProperties = {

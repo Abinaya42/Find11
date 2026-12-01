@@ -23,8 +23,6 @@ import { GameHistoryPage } from './pages/GameHistoryPage';
 import { LeaderboardPage } from './pages/LeaderboardPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { FeedbackPage } from './pages/FeedbackPage';
-import { TopNotificationBanner } from './components/TopNotificationBanner';
-import { notifyTop } from './stores/notificationStore';
 
 export const App: React.FC = () => {
   const { setUser, setFirebaseUser, setAuthInitialized } = useAuthStore();
@@ -40,19 +38,6 @@ export const App: React.FC = () => {
         localStorage.setItem('find11_pending_room', normalized);
       }
     } catch {}
-
-    // Show top-of-screen sliding live status banner immediately on initial load
-    const timer = setTimeout(() => {
-      notifyTop({
-        type: 'live',
-        badge: '🟢 LIVE ONLINE',
-        title: 'Find 11 Services Active',
-        message: 'Real-time sync and multiplayer matchmaking ready.',
-        duration: 4500,
-      });
-    }, 350);
-
-    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -77,14 +62,13 @@ export const App: React.FC = () => {
 
   return (
     <BrowserRouter>
-      <TopNotificationBanner />
       <Toaster
         position="top-center"
         toastOptions={{
           duration: 3000,
           style: {
             background: '#FFFFFF',
-            color: '#0F291E',
+            color: '#1E293B',
             border: '1.5px solid #22C55E',
             borderRadius: '12px',
             fontSize: '14px',

@@ -6,11 +6,12 @@ import { socketService } from '../services/socket';
 import { auth } from '../lib/firebase';
 import { DrawingCanvas } from '../components/DrawingCanvas';
 import { StrokeData, GuessMessage } from '../types';
-import { notifyTop } from '../stores/notificationStore';
 import { audioService } from '../services/audio';
+import { useRoomExitGuard } from '../hooks/useRoomExitGuard';
+import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
 import toast from 'react-hot-toast';
 
-const WORD_CARD_BG = ['#14452E', '#103322', '#0D291C'];
+const WORD_CARD_BG = ['#F0FDF4', '#DCFCE7', '#FFFFFF'];
 
 export const GamePage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
@@ -30,6 +31,21 @@ export const GamePage: React.FC = () => {
   const [gameEndData, setGameEndData] = useState<any>(null);
   const [musicOn, setMusicOn] = useState(() => audioService.isMusicEnabled());
   const socketRef = useRef(false);
+  const normalizedCode = (code || '').trim().toUpperCase();
+
+  const {
+    isConfirmOpen,
+    handleStay,
+    handleConfirmExit,
+    allowProgrammaticNavigation,
+  } = useRoomExitGuard({
+    enabled: Boolean(user && normalizedCode && phase !== 'game-end'),
+    onConfirmExit: () => {
+      socketService.leaveRoom(normalizedCode);
+      reset();
+      navigate('/home', { replace: true });
+    },
+  });
 
   useEffect(() => {
     // Start background music during active gameplay
@@ -52,9 +68,6 @@ export const GamePage: React.FC = () => {
     const nextVal = !musicOn;
     setMusicOn(nextVal);
     audioService.setMusicEnabled(nextVal);
-    toast.success(nextVal ? 'Game Music: ON' : 'Game Music: OFF', {
-      icon: nextVal ? '🎵' : '🔇',
-    });
   };
 
   useEffect(() => {
@@ -64,6 +77,7 @@ export const GamePage: React.FC = () => {
     const connectAndSubscribe = async () => {
       const fbUser = auth.currentUser;
       if (!fbUser) {
+        allowProgrammaticNavigation();
         navigate('/login');
         return;
       }
@@ -126,26 +140,12 @@ export const GamePage: React.FC = () => {
 
       socketService.on('round:hint', (data: any) => {
         updateHint(data.hint);
-        notifyTop({
-          type: 'live',
-          badge: '💡 LIVE CLUE',
-          title: 'Word Clue Revealed',
-          message: `Hint: ${data.hint}`,
-          duration: 3500,
-        });
       });
 
       socketService.on('round:end', (data: any) => {
         setRoundEndData(data);
         setPhase('round-end');
         if (data.scores) setScores(data.scores);
-        notifyTop({
-          type: 'live',
-          badge: '⏱️ ROUND COMPLETE',
-          title: `Round ${round?.roundNumber || ''} Ended`,
-          message: `The secret word was "${data.word || ''}".`,
-          duration: 4000,
-        });
         setTimeout(() => {
           if (!data.nextRound) return;
           setPhase('drawing');
@@ -156,13 +156,6 @@ export const GamePage: React.FC = () => {
       socketService.on('game:end', (data: any) => {
         setGameEndData(data);
         setPhase('game-end');
-        notifyTop({
-          type: 'success',
-          badge: '🏆 GAME FINISHED',
-          title: `${data.winner?.username || 'Winner'} Won the Game!`,
-          message: `Final winning score: ${data.winner?.score || 0} pts`,
-          duration: 6000,
-        });
       });
 
       socketService.on('draw:stroke', (data: any) => {
@@ -192,15 +185,8 @@ export const GamePage: React.FC = () => {
         addGuessMessage(msg);
       });
 
-      socketService.on('guess:correct', (data: any) => {
+      socketService.on('guess:correct', () => {
         setHasGuessedCorrectly(true);
-        notifyTop({
-          type: 'success',
-          badge: '🎉 CORRECT GUESS',
-          title: `You Guessed the Word!`,
-          message: `Rank #${data.rank || 1} • Earned +${data.points} points!`,
-          duration: 4500,
-        });
       });
 
       socketService.on('scores:updated', (data: any) => {
@@ -247,6 +233,10 @@ export const GamePage: React.FC = () => {
     setGuess('');
   };
 
+  const exitDialog = (
+    <LeaveRoomDialog open={isConfirmOpen} onStay={handleStay} onExit={handleConfirmExit} />
+  );
+
   if (phase === 'word-selection' && isArtist) {
     return (
       <div style={centeredScreenStyle}>
@@ -268,12 +258,12 @@ export const GamePage: React.FC = () => {
                 }}
                 style={{
                   background: WORD_CARD_BG[idx % WORD_CARD_BG.length],
-                  color: '#ECFDF5',
+                  color: '#1E293B',
                   padding: '15px 18px',
                   fontSize: 19,
                   fontWeight: 700,
                   borderRadius: 12,
-                  border: '2px solid #22C55E',
+                  border: '1.5px solid #22C55E',
                   cursor: 'pointer',
                 }}
               >
@@ -282,6 +272,7 @@ export const GamePage: React.FC = () => {
             ))}
           </div>
         </div>
+        {exitDialog}
       </div>
     );
   }
@@ -292,18 +283,19 @@ export const GamePage: React.FC = () => {
       <div style={centeredScreenStyle}>
         <div style={modalCardStyle}>
           <div style={iconBadgeStyle}>
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
               <path d="m15 5 4 4" />
             </svg>
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: '#ECFDF5', marginBottom: 6 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: '#1E293B', marginBottom: 6 }}>
             {artist?.username || 'Artist'} is choosing a word...
           </h2>
-          <p style={{ color: '#86EFAC', fontSize: 14, margin: 0 }}>
+          <p style={{ color: '#64748B', fontSize: 14, margin: 0 }}>
             Get ready to guess.
           </p>
         </div>
+        {exitDialog}
       </div>
     );
   }
@@ -314,7 +306,7 @@ export const GamePage: React.FC = () => {
         <div style={modalCardStyle}>
           <div style={roundTagStyle}>Final Scores</div>
           <div style={iconBadgeStyle}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
               <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
               <path d="M4 22h16" />
@@ -323,10 +315,10 @@ export const GamePage: React.FC = () => {
               <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
             </svg>
           </div>
-          <h2 style={{ fontSize: 28, fontWeight: 700, color: '#ECFDF5', margin: '0 0 6px' }}>
+          <h2 style={{ fontSize: 28, fontWeight: 800, color: '#1E293B', margin: '0 0 6px' }}>
             Game Over
           </h2>
-          <p style={{ color: '#4ADE80', fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>
+          <p style={{ color: '#22C55E', fontSize: 17, fontWeight: 700, margin: '0 0 20px' }}>
             Winner: {gameEndData.winner?.username}
           </p>
           <div style={scoreListStyle}>
@@ -338,20 +330,21 @@ export const GamePage: React.FC = () => {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   padding: '10px 14px',
-                  background: i === 0 ? '#14452E' : '#081D13',
+                  background: i === 0 ? '#DCFCE7' : '#F0FDF4',
                   borderRadius: 10,
-                  border: '1.5px solid #1F6B46',
+                  border: i === 0 ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
                 }}
               >
-                <span style={{ fontWeight: 700, color: '#ECFDF5' }}>#{i + 1} {s.username}</span>
-                <span style={{ fontWeight: 700, color: '#4ADE80' }}>{s.totalPoints} pts</span>
+                <span style={{ fontWeight: 700, color: '#1E293B' }}>#{i + 1} {s.username}</span>
+                <span style={{ fontWeight: 800, color: '#22C55E' }}>{s.totalPoints} pts</span>
               </div>
             ))}
           </div>
           <button
             onClick={() => {
+              allowProgrammaticNavigation();
               reset();
-              navigate('/home');
+              navigate('/home', { replace: true });
             }}
             style={primaryBtnStyle}
           >
@@ -366,16 +359,16 @@ export const GamePage: React.FC = () => {
     return (
       <div style={centeredScreenStyle}>
         <div style={modalCardStyle}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#86EFAC' }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: '#22C55E' }}>
             Round {round?.roundNumber} Ended
           </div>
-          <h2 style={{ fontSize: 24, fontWeight: 700, color: '#ECFDF5', margin: '10px 0 14px' }}>
+          <h2 style={{ fontSize: 24, fontWeight: 800, color: '#1E293B', margin: '10px 0 14px' }}>
             Word:{' '}
             <span style={revealedWordStyle}>
               {roundEndData.word}
             </span>
           </h2>
-          <div style={{ marginBottom: 16, fontSize: 14, fontWeight: 600, color: '#86EFAC' }}>
+          <div style={{ marginBottom: 16, fontSize: 14, fontWeight: 600, color: '#64748B' }}>
             {roundEndData.correctGuessers?.length || 0} player(s) guessed correctly
           </div>
           <div style={scoreListStyle}>
@@ -386,26 +379,27 @@ export const GamePage: React.FC = () => {
                   display: 'flex',
                   justifyContent: 'space-between',
                   padding: '9px 14px',
-                  background: '#081D13',
-                  border: '1.5px solid #1F6B46',
+                  background: i === 0 ? '#DCFCE7' : '#F0FDF4',
+                  border: i === 0 ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
                   borderRadius: 10,
                 }}
               >
-                <span style={{ fontWeight: 700, color: '#ECFDF5' }}>#{i + 1} {s.username}</span>
-                <span style={{ fontWeight: 700, color: '#4ADE80' }}>{s.totalPoints} pts</span>
+                <span style={{ fontWeight: 700, color: '#1E293B' }}>#{i + 1} {s.username}</span>
+                <span style={{ fontWeight: 800, color: '#22C55E' }}>{s.totalPoints} pts</span>
               </div>
             ))}
           </div>
-          <p style={{ color: '#86EFAC', fontSize: 14, fontWeight: 600, margin: 0 }}>
+          <p style={{ color: '#64748B', fontSize: 14, fontWeight: 600, margin: 0 }}>
             Starting next round...
           </p>
         </div>
+        {exitDialog}
       </div>
     );
   }
 
   const timeLeft = round?.timeLeft ?? 60;
-  const timerBg = timeLeft <= 10 ? '#14532D' : timeLeft <= 20 ? '#15803D' : '#22C55E';
+  const timerBg = timeLeft <= 10 ? '#22C55E' : timeLeft <= 20 ? '#86EFAC' : '#DCFCE7';
   const artist = players.find((p) => p.userId === round?.artistId);
 
   return (
@@ -418,10 +412,10 @@ export const GamePage: React.FC = () => {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={timerBadgeStyle(timerBg, timeLeft > 20)}>
+          <div style={timerBadgeStyle(timerBg, timeLeft > 10)}>
             {timeLeft}
           </div>
-          <span style={{ fontSize: 12, fontWeight: 700, color: '#86EFAC', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
             sec
           </span>
         </div>
@@ -435,7 +429,7 @@ export const GamePage: React.FC = () => {
         </div>
 
         <div style={artistRoleStyle}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
           </svg>
           <span>{isArtist ? 'Your turn to draw' : `${artist?.username || 'Artist'} is drawing`}</span>
@@ -470,13 +464,13 @@ export const GamePage: React.FC = () => {
         <div style={sidebarStyle}>
           <div style={sideCardStyle}>
             <div style={sideHeaderStyle}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
                 <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
                 <path d="M4 22h16" />
                 <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
               </svg>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#0F291E' }}>Scores</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#1E293B' }}>Scores</span>
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -489,15 +483,15 @@ export const GamePage: React.FC = () => {
                     alignItems: 'center',
                     padding: '6px 10px',
                     borderRadius: 8,
-                    background: s.userId === user?.id ? '#DCFCE7' : '#F8FAF9',
-                    border: s.userId === user?.id ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
+                    background: s.userId === user?.id ? '#DCFCE7' : '#F0FDF4',
+                    border: s.userId === user?.id ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
                     fontSize: 14,
                   }}
                 >
-                  <span style={{ fontWeight: 700, color: '#0F291E' }}>
+                  <span style={{ fontWeight: 700, color: '#1E293B' }}>
                     #{i + 1} {s.username}
                   </span>
-                  <span style={{ fontWeight: 800, color: '#15803D' }}>
+                  <span style={{ fontWeight: 800, color: '#22C55E' }}>
                     {s.totalPoints}
                   </span>
                 </div>
@@ -507,10 +501,10 @@ export const GamePage: React.FC = () => {
 
           <div style={{ ...sideCardStyle, flex: 1, display: 'flex', flexDirection: 'column' }}>
             <div style={sideHeaderStyle}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
-              <span style={{ fontSize: 15, fontWeight: 700, color: '#0F291E' }}>Guesses</span>
+              <span style={{ fontSize: 15, fontWeight: 700, color: '#1E293B' }}>Guesses</span>
             </div>
 
             <div style={guessFeedStyle}>
@@ -521,12 +515,12 @@ export const GamePage: React.FC = () => {
                     fontSize: 13,
                     padding: '6px 10px',
                     borderRadius: 8,
-                    background: msg.isCorrect ? '#DCFCE7' : '#F8FAF9',
-                    border: msg.isCorrect ? '1.5px solid #86EFAC' : '1px solid #E2E8F0',
+                    background: msg.isCorrect ? '#DCFCE7' : '#F0FDF4',
+                    border: msg.isCorrect ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
                   }}
                 >
-                  <span style={{ color: '#0F291E', fontWeight: 700 }}>{msg.username}: </span>
-                  <span style={{ color: msg.isCorrect ? '#15803D' : '#475569', fontWeight: msg.isCorrect ? 700 : 500 }}>
+                  <span style={{ color: '#1E293B', fontWeight: 700 }}>{msg.username}: </span>
+                  <span style={{ color: msg.isCorrect ? '#22C55E' : '#475569', fontWeight: msg.isCorrect ? 700 : 500 }}>
                     {msg.isCorrect ? `Guessed it (+${msg.points} pts)` : msg.text}
                   </span>
                 </div>
@@ -561,6 +555,7 @@ export const GamePage: React.FC = () => {
           </div>
         </div>
       </div>
+      {exitDialog}
     </div>
   );
 };
@@ -571,7 +566,7 @@ const centeredScreenStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 18,
-  background: '#F8FAF9',
+  background: '#F0FDF4',
 };
 
 const modalCardStyle: React.CSSProperties = {
@@ -582,7 +577,7 @@ const modalCardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   border: '1.5px solid #86EFAC',
   borderRadius: 16,
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+  boxShadow: '0 4px 20px rgba(34, 197, 94, 0.08)',
 };
 
 const roundTagStyle: React.CSSProperties = {
@@ -593,14 +588,14 @@ const roundTagStyle: React.CSSProperties = {
   padding: '3px 12px',
   fontSize: 13,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#1E293B',
   marginBottom: 10,
 };
 
 const modalTitleStyle: React.CSSProperties = {
   fontSize: 24,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '4px 0 6px',
 };
 
@@ -653,19 +648,19 @@ const revealedWordStyle: React.CSSProperties = {
   border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '2px 12px',
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const gameShellStyle: React.CSSProperties = {
   minHeight: '100vh',
   display: 'flex',
   flexDirection: 'column',
-  background: '#F8FAF9',
+  background: '#F0FDF4',
 };
 
 const hudBarStyle: React.CSSProperties = {
   background: '#FFFFFF',
-  borderBottom: '1px solid #E2E8F0',
+  borderBottom: '1.5px solid #BBF7D0',
   padding: '12px 20px',
   display: 'flex',
   alignItems: 'center',
@@ -681,7 +676,7 @@ const roundPillStyle: React.CSSProperties = {
   padding: '5px 12px',
   fontSize: 14,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#1E293B',
 };
 
 const timerBadgeStyle = (bg: string, darkText: boolean) => ({
@@ -692,7 +687,7 @@ const timerBadgeStyle = (bg: string, darkText: boolean) => ({
   padding: '4px 10px',
   fontSize: 20,
   fontWeight: 700,
-  color: darkText ? '#0F291E' : '#FFFFFF',
+  color: darkText ? '#1E293B' : '#FFFFFF',
   textAlign: 'center' as const,
 });
 
@@ -703,7 +698,7 @@ const wordClueBoxStyle: React.CSSProperties = {
   padding: '6px 18px',
   fontSize: 18,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   textAlign: 'center',
 };
 
@@ -713,7 +708,7 @@ const artistRoleStyle: React.CSSProperties = {
   gap: 7,
   fontSize: 14,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
 };
 
 const arenaBodyStyle: React.CSSProperties = {
@@ -738,9 +733,9 @@ const sidebarStyle: React.CSSProperties = {
 const sideCardStyle: React.CSSProperties = {
   padding: 16,
   background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 14,
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
 };
 
 const sideHeaderStyle: React.CSSProperties = {
@@ -749,7 +744,7 @@ const sideHeaderStyle: React.CSSProperties = {
   gap: 8,
   marginBottom: 10,
   paddingBottom: 8,
-  borderBottom: '1px dashed #E2E8F0',
+  borderBottom: '1.5px dashed #DCFCE7',
 };
 
 const guessFeedStyle: React.CSSProperties = {
@@ -766,9 +761,9 @@ const guessInputStyle: React.CSSProperties = {
   flex: 1,
   padding: '10px 12px',
   borderRadius: 10,
-  border: '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
-  color: '#0F291E',
+  border: '1.5px solid #86EFAC',
+  background: '#F0FDF4',
+  color: '#1E293B',
   fontSize: 14,
   fontWeight: 500,
   outline: 'none',
@@ -792,7 +787,7 @@ const guessedBannerStyle: React.CSSProperties = {
   borderRadius: 10,
   padding: '10px 12px',
   textAlign: 'center',
-  color: '#15803D',
+  color: '#1E293B',
   fontWeight: 700,
   fontSize: 13,
 };
@@ -803,15 +798,15 @@ const artistBannerStyle: React.CSSProperties = {
   borderRadius: 10,
   padding: '10px 12px',
   textAlign: 'center',
-  color: '#15803D',
+  color: '#1E293B',
   fontWeight: 700,
   fontSize: 13,
 };
 
 const musicHudBtnStyle = (enabled: boolean): React.CSSProperties => ({
-  background: enabled ? '#F0FDF4' : '#F8FAF9',
-  border: enabled ? '1.5px solid #22C55E' : '1.5px solid #CBD5E1',
-  color: enabled ? '#15803D' : '#64748B',
+  background: enabled ? '#DCFCE7' : '#F0FDF4',
+  border: enabled ? '1.5px solid #22C55E' : '1.5px solid #BBF7D0',
+  color: enabled ? '#22C55E' : '#64748B',
   width: 36,
   height: 36,
   borderRadius: 10,

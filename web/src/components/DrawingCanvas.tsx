@@ -20,7 +20,7 @@ interface DrawingTools {
 }
 
 const COLORS = [
-  '#0F291E', '#16A34A', '#2563EB', '#E11D48', '#F97316',
+  '#1E293B', '#22C55E', '#2563EB', '#E11D48', '#F97316',
   '#EAB308', '#7C3AED', '#EC4899', '#0891B2', '#64748B',
   '#92400E', '#10B981', '#34D399', '#000000', '#A855F7',
 ];
@@ -41,7 +41,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
   const isDrawing = useRef(false);
   const currentPoints = useRef<Array<{ x: number; y: number }>>([]);
   const [tools, setTools] = useState<DrawingTools>({
-    color: '#0F291E',
+    color: '#1E293B',
     brushSize: 7,
     isEraser: false,
   });
@@ -150,7 +150,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
             display: 'block',
             width: '100%',
             borderRadius: 10,
-            background: '#0B2418',
+            background: '#FFFFFF',
             cursor: isArtist ? (tools.isEraser ? 'cell' : 'crosshair') : 'default',
             touchAction: 'none',
           }}
@@ -179,8 +179,8 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
                     height: 26,
                     borderRadius: 8,
                     background: c,
-                    border: '1.5px solid #22C55E',
-                    boxShadow: active ? '0 0 0 2px #ECFDF5' : 'none',
+                    border: '1.5px solid #86EFAC',
+                    boxShadow: active ? '0 0 0 2px #22C55E' : 'none',
                     transform: active ? 'translateY(-2px)' : 'none',
                     cursor: 'pointer',
                   }}
@@ -203,8 +203,8 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
                     width: 30,
                     height: 30,
                     borderRadius: 8,
-                    background: active ? '#22C55E' : '#081D13',
-                    border: '1.5px solid #1F6B46',
+                    background: active ? '#DCFCE7' : '#F0FDF4',
+                    border: active ? '1.5px solid #22C55E' : '1.5px solid #BBF7D0',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -217,7 +217,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
                       height: Math.min(size + 3, 18),
                       borderRadius: '50%',
                       background: tools.isEraser ? '#4ADE80' : tools.color,
-                      border: tools.color === '#0E2E1F' ? '1px solid #ECFDF5' : 'none',
+                      border: 'none',
                     }}
                   />
                 </button>
@@ -230,7 +230,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
           <div style={actionsRowStyle}>
             <button
               onClick={() => setTools((t) => ({ ...t, isEraser: false }))}
-              style={toolBtnStyle(!tools.isEraser ? '#22C55E' : '#081D13', !tools.isEraser)}
+              style={toolBtnStyle(!tools.isEraser)}
               title="Pen"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -241,7 +241,7 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
 
             <button
               onClick={() => setTools((t) => ({ ...t, isEraser: true }))}
-              style={toolBtnStyle(tools.isEraser ? '#22C55E' : '#081D13', tools.isEraser)}
+              style={toolBtnStyle(tools.isEraser)}
               title="Eraser"
             >
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -251,21 +251,21 @@ export const DrawingCanvas: React.FC<DrawingCanvasProps> = ({
               <span>Eraser</span>
             </button>
 
-            <button onClick={onUndo} style={toolBtnStyle('#081D13', false)} title="Undo">
+            <button onClick={onUndo} style={toolBtnStyle(false)} title="Undo">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 7v6h6" />
                 <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
               </svg>
             </button>
 
-            <button onClick={onRedo} style={toolBtnStyle('#081D13', false)} title="Redo">
+            <button onClick={onRedo} style={toolBtnStyle(false)} title="Redo">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 7v6h-6" />
                 <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
               </svg>
             </button>
 
-            <button onClick={onClear} style={toolBtnStyle('#143827', false)} title="Clear canvas">
+            <button onClick={onClear} style={toolBtnStyle(false)} title="Clear canvas">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 6h18" />
                 <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
@@ -348,10 +348,10 @@ const dividerStyle: React.CSSProperties = {
   borderRadius: 2,
 };
 
-const toolBtnStyle = (bg: string, isActive: boolean) => ({
-  background: isActive ? '#DCFCE7' : bg === '#103322' ? '#F8FAF9' : bg,
-  color: isActive ? '#15803D' : '#0F291E',
-  border: isActive ? '1.5px solid #22C55E' : '1px solid #CBD5E1',
+const toolBtnStyle = (isActive: boolean) => ({
+  background: isActive ? '#DCFCE7' : '#F0FDF4',
+  color: '#1E293B',
+  border: isActive ? '1.5px solid #22C55E' : '1px solid #BBF7D0',
   borderRadius: 8,
   padding: '6px 10px',
   fontSize: 13,

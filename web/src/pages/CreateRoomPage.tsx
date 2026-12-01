@@ -67,7 +67,7 @@ export const CreateRoomPage: React.FC = () => {
       <div style={containerStyle}>
         <div style={cardStyle}>
           <div style={badgeStyle}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
           </div>
@@ -123,8 +123,8 @@ const cardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '28px 20px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   textAlign: 'center',
   display: 'flex',
   flexDirection: 'column',
@@ -145,7 +145,7 @@ const badgeStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '0 0 6px',
 };
 
@@ -159,8 +159,8 @@ const subtitleStyle: React.CSSProperties = {
 
 const infoBoxStyle: React.CSSProperties = {
   width: '100%',
-  background: '#F8FAF9',
-  border: '1px solid #DCFCE7',
+  background: '#F0FDF4',
+  border: '1px solid #BBF7D0',
   borderRadius: 12,
   padding: '16px',
   textAlign: 'left',
@@ -171,7 +171,7 @@ const infoBoxStyle: React.CSSProperties = {
 const infoHeadingStyle: React.CSSProperties = {
   fontSize: 13,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#22C55E',
   textTransform: 'uppercase',
   letterSpacing: 0.5,
   marginBottom: 10,

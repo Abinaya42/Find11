@@ -1,3 +1,7 @@
+import { randomInt } from 'crypto';
+
+const ROOM_CODE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
 const WORDS = [
   // Fruits
   'APPLE', 'BANANA', 'MANGO', 'ORANGE', 'GRAPES', 'PINEAPPLE', 'WATERMELON', 'STRAWBERRY', 'PAPAYA', 'CHERRY',
@@ -20,8 +24,12 @@ export function getRandomWords(count: number): string[] {
   return shuffled.slice(0, count);
 }
 
-export function generateRoomCode(): string {
-  return Math.random().toString(36).substring(2, 8).toUpperCase();
+export function generateRoomCode(length = 6): string {
+  let code = '';
+  for (let i = 0; i < length; i++) {
+    code += ROOM_CODE_LETTERS[randomInt(0, ROOM_CODE_LETTERS.length)];
+  }
+  return code;
 }
 
 export function normalizeGuess(text: string): string {

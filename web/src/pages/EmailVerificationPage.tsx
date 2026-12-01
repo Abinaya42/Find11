@@ -8,12 +8,12 @@ export const EmailVerificationPage: React.FC = () => {
   const navigate = useNavigate();
   const { resendVerification, logout } = useAuthStore();
   const [checking, setChecking] = useState(false);
+  const [resent, setResent] = useState(false);
 
   const checkVerification = async () => {
     setChecking(true);
     await auth.currentUser?.reload();
     if (auth.currentUser?.emailVerified) {
-      toast.success('Email verified.');
       navigate('/home');
     } else {
       toast.error('Not verified yet. Check your inbox or spam folder.');
@@ -25,7 +25,7 @@ export const EmailVerificationPage: React.FC = () => {
     <div style={pageStyle}>
       <div style={cardStyle}>
         <div style={badgeStyle}>
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect x="2" y="4" width="20" height="16" rx="2" />
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
           </svg>
@@ -46,8 +46,8 @@ export const EmailVerificationPage: React.FC = () => {
             disabled={checking}
             style={{
               ...primaryBtnStyle,
-              background: checking ? '#143827' : '#22C55E',
-              color: checking ? '#86EFAC' : '#05160E',
+              background: checking ? '#86EFAC' : '#22C55E',
+              color: '#FFFFFF',
               cursor: checking ? 'not-allowed' : 'pointer',
             }}
           >
@@ -55,10 +55,15 @@ export const EmailVerificationPage: React.FC = () => {
           </button>
 
           <button
-            onClick={() => resendVerification().then(() => toast.success('Verification email sent.'))}
+            onClick={() =>
+              resendVerification().then(() => {
+                setResent(true);
+                setTimeout(() => setResent(false), 3000);
+              })
+            }
             style={secondaryBtnStyle}
           >
-            Resend Verification Email
+            {resent ? 'Verification Email Sent!' : 'Resend Verification Email'}
           </button>
 
           <button
@@ -79,7 +84,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 20,
-  background: '#05160E',
+  background: '#F0FDF4',
 };
 
 const cardStyle: React.CSSProperties = {
@@ -87,9 +92,10 @@ const cardStyle: React.CSSProperties = {
   maxWidth: 420,
   width: '100%',
   textAlign: 'center',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 16,
+  background: '#FFFFFF',
+  border: '1.5px solid #BBF7D0',
+  borderRadius: 20,
+  boxShadow: '0 4px 20px rgba(34, 197, 94, 0.08)',
 };
 
 const badgeStyle: React.CSSProperties = {
@@ -97,8 +103,8 @@ const badgeStyle: React.CSSProperties = {
   height: 52,
   margin: '0 auto 14px',
   borderRadius: 12,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#F0FDF4',
+  border: '1.5px solid #BBF7D0',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -106,26 +112,26 @@ const badgeStyle: React.CSSProperties = {
 
 const titleStyle: React.CSSProperties = {
   fontSize: 25,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontWeight: 800,
+  color: '#1E293B',
   margin: '0 0 8px',
 };
 
 const subtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
+  color: '#64748B',
   fontSize: 14,
   lineHeight: 1.5,
   margin: '0 0 14px',
 };
 
 const emailBoxStyle: React.CSSProperties = {
-  background: '#081D13',
-  border: '1.5px dashed #1F6B46',
+  background: '#F0FDF4',
+  border: '1.5px dashed #86EFAC',
   borderRadius: 10,
   padding: '10px 14px',
   fontSize: 14,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#1E293B',
   marginBottom: 22,
   wordBreak: 'break-all',
 };
@@ -141,26 +147,27 @@ const primaryBtnStyle: React.CSSProperties = {
   fontSize: 15,
   fontWeight: 700,
   width: '100%',
-  borderRadius: 10,
+  borderRadius: 12,
   border: 'none',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.28)',
 };
 
 const secondaryBtnStyle: React.CSSProperties = {
-  background: '#13422B',
-  color: '#ECFDF5',
+  background: '#F0FDF4',
+  color: '#1E293B',
   padding: '12px 16px',
   fontSize: 14,
   fontWeight: 700,
   width: '100%',
-  borderRadius: 10,
-  border: '1.5px solid #22C55E',
+  borderRadius: 12,
+  border: '1.5px solid #86EFAC',
   cursor: 'pointer',
 };
 
 const signOutBtnStyle: React.CSSProperties = {
   background: 'none',
   border: 'none',
-  color: '#86EFAC',
+  color: '#64748B',
   cursor: 'pointer',
   fontSize: 14,
   fontWeight: 600,

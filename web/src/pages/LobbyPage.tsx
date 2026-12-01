@@ -5,22 +5,37 @@ import { useGameStore } from '../stores/gameStore';
 import { socketService } from '../services/socket';
 import { auth } from '../lib/firebase';
 import { Player } from '../types';
-import { notifyTop } from '../stores/notificationStore';
+import { useRoomExitGuard } from '../hooks/useRoomExitGuard';
+import { LeaveRoomDialog } from '../components/LeaveRoomDialog';
 import toast from 'react-hot-toast';
-
-const AVATAR_COLORS = ['#15803D', '#166534', '#14532D', '#103322', '#0D291C', '#1F6B46'];
 
 export const LobbyPage: React.FC = () => {
   const { code } = useParams<{ code: string }>();
   const navigate = useNavigate();
   const { user } = useAuthStore();
-  const { room, setRoom, setPlayers, players } = useGameStore();
+  const { room, setRoom, setPlayers, players, reset } = useGameStore();
   const [isReady, setIsReady] = useState(false);
   const [inviteLink, setInviteLink] = useState('');
+  const [copied, setCopied] = useState(false);
   const [starting, setStarting] = useState(false);
   const socketRef = useRef(false);
 
   const normalizedCode = (code || '').trim().toUpperCase();
+
+  const {
+    isConfirmOpen,
+    requestExit,
+    handleStay,
+    handleConfirmExit,
+    allowProgrammaticNavigation,
+  } = useRoomExitGuard({
+    enabled: Boolean(user && normalizedCode),
+    onConfirmExit: () => {
+      socketService.leaveRoom(normalizedCode);
+      reset();
+      navigate('/home', { replace: true });
+    },
+  });
 
   const getCanonicalInviteUrl = (roomCode: string) => {
     const origin = window.location.origin;
@@ -42,6 +57,7 @@ export const LobbyPage: React.FC = () => {
     const connectAndJoin = async () => {
       const fbUser = auth.currentUser;
       if (!fbUser) {
+        allowProgrammaticNavigation();
         navigate('/login');
         return;
       }
@@ -80,33 +96,19 @@ export const LobbyPage: React.FC = () => {
       socket.on('room:updated', (data: any) => {
         setPlayers(data.players);
         if (room) setRoom({ ...room, hostId: data.hostId });
-        notifyTop({
-          type: 'live',
-          badge: '🟢 ROOM SYNC',
-          title: 'Room Updated',
-          message: `${data.players?.length || 0} / 11 players in room #${normalizedCode}`,
-          duration: 3500,
-        });
       });
 
       socket.on('host:changed', (data: any) => {
         if (room) setRoom({ ...room, hostId: data.newHostId });
-        if (data.newHostId === user.id) toast.success('You are now the room host.');
       });
 
       socket.on('error', (data: any) => {
         toast.error(data.message || 'Could not update room');
-        notifyTop({
-          type: 'alert',
-          badge: '🔴 ALERT',
-          title: 'Room Notice',
-          message: data.message || 'Could not update room state',
-          duration: 4500,
-        });
       });
 
       socket.on('game:started', () => {
-        navigate(`/game/${normalizedCode}`);
+        allowProgrammaticNavigation();
+        navigate(`/game/${normalizedCode}`, { replace: true });
       });
 
       if (window.location.pathname.includes('/create-room')) {
@@ -159,15 +161,15 @@ export const LobbyPage: React.FC = () => {
 
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success('Invite link copied to clipboard!');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      toast.success(`Invite link: ${shareUrl}`);
+      setCopied(false);
     }
   };
 
   const leaveRoom = () => {
-    socketService.leaveRoom(normalizedCode);
-    navigate('/home');
+    requestExit();
   };
 
   return (
@@ -186,7 +188,7 @@ export const LobbyPage: React.FC = () => {
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
                   </svg>
-                  <span>Copy Link</span>
+                  <span>{copied ? 'Copied!' : 'Copy Link'}</span>
                 </button>
               </div>
             </div>
@@ -208,9 +210,8 @@ export const LobbyPage: React.FC = () => {
           <h3 style={playersHeadingStyle}>Players in Room</h3>
 
           <div style={playersListStyle}>
-            {players.map((p: Player, idx: number) => {
+            {players.map((p: Player) => {
               const isMe = p.userId === user?.id;
-              const avatarBg = AVATAR_COLORS[idx % AVATAR_COLORS.length];
 
               return (
                 <div
@@ -233,7 +234,7 @@ export const LobbyPage: React.FC = () => {
                         borderRadius: 10,
                         background: '#DCFCE7',
                         border: '1.5px solid #86EFAC',
-                        color: '#15803D',
+                        color: '#1E293B',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -263,11 +264,11 @@ export const LobbyPage: React.FC = () => {
 
                   <div>
                     {p.isHost ? (
-                      <span style={statusPillStyle('#14452E', '#ECFDF5')}>Host</span>
+                      <span style={statusPillStyle('host')}>Host</span>
                     ) : p.isReady ? (
-                      <span style={statusPillStyle('#22C55E', '#05160E')}>Ready</span>
+                      <span style={statusPillStyle('ready')}>Ready</span>
                     ) : (
-                      <span style={statusPillStyle('#103322', '#86EFAC')}>Waiting</span>
+                      <span style={statusPillStyle('waiting')}>Waiting</span>
                     )}
                   </div>
                 </div>
@@ -283,7 +284,7 @@ export const LobbyPage: React.FC = () => {
               style={{
                 flex: 1,
                 background: isReady ? '#F0FDF4' : '#22C55E',
-                color: isReady ? '#15803D' : '#FFFFFF',
+                color: isReady ? '#1E293B' : '#FFFFFF',
                 border: isReady ? '1.5px solid #22C55E' : 'none',
                 padding: '14px 20px',
                 fontSize: 16,
@@ -325,6 +326,8 @@ export const LobbyPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      <LeaveRoomDialog open={isConfirmOpen} onStay={handleStay} onExit={handleConfirmExit} />
     </div>
   );
 };
@@ -332,7 +335,7 @@ export const LobbyPage: React.FC = () => {
 const pageStyle: React.CSSProperties = {
   minHeight: '100vh',
   padding: '24px 16px',
-  background: '#F8FAF9',
+  background: '#F0FDF4',
 };
 
 const containerStyle: React.CSSProperties = {
@@ -362,7 +365,7 @@ const bannerTopStyle: React.CSSProperties = {
 const passLabelStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#22C55E',
   textTransform: 'uppercase',
   letterSpacing: 0.5,
 };
@@ -370,7 +373,7 @@ const passLabelStyle: React.CSSProperties = {
 const lobbyTitleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '2px 0 10px',
 };
 
@@ -385,17 +388,17 @@ const codeTicketStyle: React.CSSProperties = {
   fontSize: 18,
   fontWeight: 800,
   letterSpacing: 3,
-  background: '#F0FDF4',
-  color: '#15803D',
-  border: '1.5px solid #BBF7D0',
+  background: '#DCFCE7',
+  color: '#1E293B',
+  border: '1.5px solid #86EFAC',
   padding: '6px 14px',
   borderRadius: 10,
 };
 
 const copyBtnStyle: React.CSSProperties = {
-  background: '#F8FAF9',
-  color: '#0F291E',
-  border: '1px solid #CBD5E1',
+  background: '#F0FDF4',
+  color: '#1E293B',
+  border: '1.5px solid #86EFAC',
   borderRadius: 10,
   padding: '8px 12px',
   fontSize: 13,
@@ -407,9 +410,9 @@ const copyBtnStyle: React.CSSProperties = {
 };
 
 const leaveBtnStyle: React.CSSProperties = {
-  background: '#FEE2E2',
-  color: '#B91C1C',
-  border: '1px solid #FCA5A5',
+  background: '#FFFFFF',
+  color: '#1E293B',
+  border: '1.5px solid #86EFAC',
   borderRadius: 10,
   padding: '8px 14px',
   fontSize: 13,
@@ -420,13 +423,13 @@ const leaveBtnStyle: React.CSSProperties = {
 const bannerFooterStyle: React.CSSProperties = {
   marginTop: 14,
   paddingTop: 12,
-  borderTop: '1px dashed #E2E8F0',
+  borderTop: '1px dashed #BBF7D0',
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
   fontSize: 13,
   fontWeight: 700,
-  color: '#15803D',
+  color: '#22C55E',
   flexWrap: 'wrap',
   gap: 8,
 };
@@ -434,15 +437,15 @@ const bannerFooterStyle: React.CSSProperties = {
 const playersCardStyle: React.CSSProperties = {
   padding: '18px',
   background: '#FFFFFF',
-  border: '1px solid #E2E8F0',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 16,
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
 };
 
 const playersHeadingStyle: React.CSSProperties = {
   fontSize: 16,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '0 0 14px',
 };
 
@@ -460,7 +463,7 @@ const playerLeftStyle: React.CSSProperties = {
 
 const playerNameRowStyle: React.CSSProperties = {
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   fontSize: 14,
   display: 'flex',
   alignItems: 'center',
@@ -470,7 +473,7 @@ const playerNameRowStyle: React.CSSProperties = {
 const youBadgeStyle: React.CSSProperties = {
   fontSize: 11,
   background: '#DCFCE7',
-  color: '#15803D',
+  color: '#1E293B',
   border: '1px solid #86EFAC',
   borderRadius: 6,
   padding: '1px 6px',
@@ -478,7 +481,7 @@ const youBadgeStyle: React.CSSProperties = {
 
 const hostLabelStyle: React.CSSProperties = {
   fontSize: 12,
-  color: '#15803D',
+  color: '#22C55E',
   fontWeight: 700,
   display: 'flex',
   alignItems: 'center',
@@ -486,15 +489,15 @@ const hostLabelStyle: React.CSSProperties = {
   marginTop: 2,
 };
 
-const statusPillStyle = (bg: string, color: string) => ({
+const statusPillStyle = (variant: 'host' | 'ready' | 'waiting') => ({
   display: 'inline-block',
-  background: bg === '#22C55E' ? '#DCFCE7' : '#F1F5F9',
-  border: bg === '#22C55E' ? '1px solid #86EFAC' : '1px solid #CBD5E1',
+  background: variant === 'ready' ? '#22C55E' : variant === 'host' ? '#DCFCE7' : '#F0FDF4',
+  border: variant === 'ready' ? '1px solid #22C55E' : '1px solid #86EFAC',
   borderRadius: 8,
   padding: '3px 10px',
   fontSize: 12,
   fontWeight: 700,
-  color: bg === '#22C55E' ? '#15803D' : '#64748B',
+  color: variant === 'ready' ? '#FFFFFF' : '#1E293B',
 });
 
 const bottomActionsStyle: React.CSSProperties = {

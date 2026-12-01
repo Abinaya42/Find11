@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuthStore } from '../stores/authStore';
-import toast from 'react-hot-toast';
 
 const schema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -35,7 +34,6 @@ export const LoginPage: React.FC = () => {
     setServerError('');
     try {
       await login(data.email, data.password);
-      toast.success('Signed in successfully.');
 
       // Check if user came from a room invite
       const pendingRoom = sessionStorage.getItem('find11_pending_room') || localStorage.getItem('find11_pending_room');
@@ -138,7 +136,7 @@ const pageStyle: React.CSSProperties = {
   justifyContent: 'center',
   minHeight: '100vh',
   padding: 16,
-  backgroundColor: '#F8FAF9',
+  backgroundColor: '#F0FDF4',
 };
 
 const cardWrapperStyle: React.CSSProperties = {
@@ -150,8 +148,8 @@ const cardStyle: React.CSSProperties = {
   backgroundColor: '#FFFFFF',
   borderRadius: 20,
   padding: '28px 24px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 4px 20px rgba(0, 0, 0, 0.05)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 4px 20px rgba(34, 197, 94, 0.08)',
   display: 'flex',
   flexDirection: 'column',
   gap: 20,
@@ -187,7 +185,7 @@ const logoImgStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 24,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   letterSpacing: -0.5,
 };
 
@@ -207,7 +205,7 @@ const labelStyle: React.CSSProperties = {
   display: 'block',
   fontSize: 13,
   fontWeight: 700,
-  color: '#0F291E',
+  color: '#1E293B',
   marginBottom: 6,
 };
 
@@ -219,11 +217,11 @@ const inputStyle = (hasError: boolean, isFocused: boolean): React.CSSProperties 
     ? '1.5px solid #EF4444'
     : isFocused
     ? '1.5px solid #22C55E'
-    : '1.5px solid #CBD5E1',
-  background: '#F8FAF9',
+    : '1.5px solid #86EFAC',
+  background: '#F0FDF4',
   padding: '0 14px',
   fontSize: 14,
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   boxSizing: 'border-box',
   transition: 'border-color 0.15s ease',
@@ -245,7 +243,7 @@ const forgotRowStyle: React.CSSProperties = {
 const forgotLinkStyle: React.CSSProperties = {
   fontSize: 13,
   fontWeight: 600,
-  color: '#15803D',
+  color: '#22C55E',
   textDecoration: 'none',
 };
 
@@ -285,7 +283,7 @@ const footerTextStyle: React.CSSProperties = {
 };
 
 const registerLinkStyle: React.CSSProperties = {
-  color: '#15803D',
+  color: '#22C55E',
   fontWeight: 700,
   textDecoration: 'none',
 };

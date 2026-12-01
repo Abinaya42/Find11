@@ -4,7 +4,7 @@ import { useAuthStore } from '../stores/authStore';
 import { getUserHistory } from '../services/api';
 import { GameHistory } from '../types';
 
-const PODIUM_BG = ['#15803D', '#103322', '#0D291C'];
+const PODIUM_BG = ['#22C55E', '#DCFCE7', '#F0FDF4'];
 const PODIUM_LABELS = ['1st', '2nd', '3rd'];
 
 export const GameHistoryPage: React.FC = () => {
@@ -45,7 +45,7 @@ export const GameHistoryPage: React.FC = () => {
         ) : history.length === 0 ? (
           <div style={emptyCardStyle}>
             <div style={emptyBadgeStyle}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
               </svg>
             </div>
@@ -70,10 +70,10 @@ export const GameHistoryPage: React.FC = () => {
                   </div>
 
                   <div style={rankBoxStyle(g.rank === 1)}>
-                    <div style={{ fontSize: 19, fontWeight: 700, color: g.rank === 1 ? '#05160E' : '#ECFDF5', lineHeight: 1.1 }}>
+                    <div style={{ fontSize: 19, fontWeight: 800, color: g.rank === 1 ? '#FFFFFF' : '#1E293B', lineHeight: 1.1 }}>
                       #{g.rank}
                     </div>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: g.rank === 1 ? '#05160E' : '#86EFAC' }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: g.rank === 1 ? '#DCFCE7' : '#64748B' }}>
                       of {g.totalPlayers}
                     </div>
                   </div>
@@ -81,10 +81,10 @@ export const GameHistoryPage: React.FC = () => {
 
                 <div style={matchBottomRowStyle}>
                   <div style={myScorePillStyle}>
-                    <span style={{ fontSize: 17, fontWeight: 700, color: '#ECFDF5' }}>
+                    <span style={{ fontSize: 17, fontWeight: 800, color: '#22C55E' }}>
                       {g.myScore}
                     </span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#86EFAC', marginLeft: 4 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#64748B', marginLeft: 4 }}>
                       pts
                     </span>
                   </div>
@@ -98,11 +98,11 @@ export const GameHistoryPage: React.FC = () => {
                           style={{
                             fontSize: 12,
                             fontWeight: 700,
-                            background: PODIUM_BG[i] || '#103322',
-                            border: '1px solid #1F6B46',
+                            background: PODIUM_BG[i] || '#F0FDF4',
+                            border: '1px solid #86EFAC',
                             borderRadius: 8,
                             padding: '3px 9px',
-                            color: '#ECFDF5',
+                            color: i === 0 ? '#FFFFFF' : '#1E293B',
                           }}
                         >
                           {PODIUM_LABELS[i] || `#${i + 1}`} - {s.username} ({s.points})
@@ -120,8 +120,8 @@ export const GameHistoryPage: React.FC = () => {
                 disabled={loading}
                 style={{
                   ...loadMoreBtnStyle,
-                  background: loading ? '#143827' : '#22C55E',
-                  color: loading ? '#86EFAC' : '#05160E',
+                  background: loading ? '#86EFAC' : '#22C55E',
+                  color: '#FFFFFF',
                   cursor: loading ? 'not-allowed' : 'pointer',
                 }}
               >
@@ -138,12 +138,12 @@ export const GameHistoryPage: React.FC = () => {
 const pageStyle: React.CSSProperties = {
   minHeight: '100vh',
   paddingBottom: 48,
-  background: '#05160E',
+  background: '#F0FDF4',
 };
 
 const headerStyle: React.CSSProperties = {
-  background: '#0B2418',
-  borderBottom: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  borderBottom: '1.5px solid #BBF7D0',
   padding: '14px 24px',
   display: 'flex',
   alignItems: 'center',
@@ -152,19 +152,19 @@ const headerStyle: React.CSSProperties = {
 
 const backBtnStyle: React.CSSProperties = {
   background: '#22C55E',
-  color: '#05160E',
+  color: '#FFFFFF',
   padding: '8px 14px',
   fontSize: 14,
   fontWeight: 700,
-  borderRadius: 8,
+  borderRadius: 10,
   border: 'none',
   cursor: 'pointer',
 };
 
 const headerTitleStyle: React.CSSProperties = {
   fontSize: 21,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontWeight: 800,
+  color: '#1E293B',
   margin: 0,
 };
 
@@ -177,18 +177,18 @@ const mainStyle: React.CSSProperties = {
 const loadingBoxStyle: React.CSSProperties = {
   padding: 32,
   textAlign: 'center',
-  color: '#86EFAC',
+  color: '#64748B',
   fontWeight: 600,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 14,
 };
 
 const emptyCardStyle: React.CSSProperties = {
   padding: '40px 28px',
   textAlign: 'center',
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
+  background: '#FFFFFF',
+  border: '1.5px solid #BBF7D0',
   borderRadius: 16,
 };
 
@@ -197,8 +197,8 @@ const emptyBadgeStyle: React.CSSProperties = {
   height: 52,
   margin: '0 auto',
   borderRadius: 12,
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1.5px solid #86EFAC',
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -206,24 +206,24 @@ const emptyBadgeStyle: React.CSSProperties = {
 
 const emptyTitleStyle: React.CSSProperties = {
   fontSize: 22,
-  fontWeight: 700,
-  color: '#ECFDF5',
+  fontWeight: 800,
+  color: '#1E293B',
   margin: '14px 0 6px',
 };
 
 const emptySubtitleStyle: React.CSSProperties = {
-  color: '#86EFAC',
+  color: '#64748B',
   fontSize: 14,
   margin: '0 0 22px',
 };
 
 const startBtnStyle: React.CSSProperties = {
   background: '#22C55E',
-  color: '#05160E',
+  color: '#FFFFFF',
   padding: '12px 24px',
   fontSize: 15,
   fontWeight: 700,
-  borderRadius: 10,
+  borderRadius: 12,
   border: 'none',
   cursor: 'pointer',
 };
@@ -236,9 +236,9 @@ const listStyle: React.CSSProperties = {
 
 const matchCardStyle: React.CSSProperties = {
   padding: 20,
-  background: '#0B2418',
-  border: '2px solid #1F6B46',
-  borderRadius: 14,
+  background: '#FFFFFF',
+  border: '1.5px solid #BBF7D0',
+  borderRadius: 16,
 };
 
 const matchTopRowStyle: React.CSSProperties = {
@@ -251,24 +251,24 @@ const matchTopRowStyle: React.CSSProperties = {
 
 const roomTagStyle: React.CSSProperties = {
   display: 'inline-block',
-  background: '#103322',
-  border: '1px solid #22C55E',
+  background: '#DCFCE7',
+  border: '1px solid #86EFAC',
   borderRadius: 8,
   padding: '3px 10px',
   fontSize: 13,
   fontWeight: 700,
-  color: '#ECFDF5',
+  color: '#1E293B',
 };
 
 const dateTextStyle: React.CSSProperties = {
-  color: '#86EFAC',
+  color: '#64748B',
   fontSize: 13,
   marginTop: 6,
 };
 
 const rankBoxStyle = (isFirst: boolean) => ({
-  background: isFirst ? '#22C55E' : '#103322',
-  border: '1.5px solid #1F6B46',
+  background: isFirst ? '#22C55E' : '#F0FDF4',
+  border: '1.5px solid #86EFAC',
   borderRadius: 10,
   padding: '6px 12px',
   textAlign: 'center' as const,
@@ -281,12 +281,12 @@ const matchBottomRowStyle: React.CSSProperties = {
   alignItems: 'center',
   flexWrap: 'wrap',
   paddingTop: 12,
-  borderTop: '1.5px dashed #1F6B46',
+  borderTop: '1.5px dashed #BBF7D0',
 };
 
 const myScorePillStyle: React.CSSProperties = {
-  background: '#103322',
-  border: '1.5px solid #22C55E',
+  background: '#F0FDF4',
+  border: '1.5px solid #86EFAC',
   borderRadius: 10,
   padding: '6px 12px',
 };
@@ -294,7 +294,7 @@ const myScorePillStyle: React.CSSProperties = {
 const topPlayersLabelStyle: React.CSSProperties = {
   fontSize: 12,
   fontWeight: 700,
-  color: '#86EFAC',
+  color: '#64748B',
   marginBottom: 6,
 };
 

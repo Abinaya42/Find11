@@ -9,22 +9,22 @@ export const JoinRoomPage: React.FC = () => {
 
   const handleJoin = () => {
     const c = code.trim().toUpperCase();
-    if (c.length !== 6) {
-      setError('Enter a 6-character room code.');
+    if (!/^[A-Z]{6}$/.test(c)) {
+      setError('Enter a 6-letter room code (A-Z).');
       return;
     }
     setError('');
     navigate(`/lobby/${c}`);
   };
 
-  const isReady = code.length === 6;
+  const isReady = /^[A-Z]{6}$/.test(code);
 
   return (
     <AppLayout title="Join Room" showBack>
       <div style={containerStyle}>
         <div style={cardStyle}>
           <div style={badgeStyle}>
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#15803D" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#22C55E" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="2" y="6" width="20" height="12" rx="2"></rect>
               <path d="M6 12h4m-2-2v4"></path>
               <circle cx="17" cy="12" r="1"></circle>
@@ -33,17 +33,17 @@ export const JoinRoomPage: React.FC = () => {
 
           <h1 style={titleStyle}>Enter Room Code</h1>
           <p style={subtitleStyle}>
-            Type in the 6-character room code shared by your friend.
+            Type in the 6-letter room code shared by your friend.
           </p>
 
           <div style={codeBoxStyle}>
             <input
               value={code}
               onChange={(e) => {
-                setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6));
+                setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6));
                 setError('');
               }}
-              placeholder="e.g. ABC123"
+              placeholder="E.G. KMPWRX"
               maxLength={6}
               onKeyDown={(e) => e.key === 'Enter' && handleJoin()}
               style={codeInputStyle(!!error)}
@@ -57,8 +57,8 @@ export const JoinRoomPage: React.FC = () => {
             disabled={!isReady}
             style={{
               ...joinBtnStyle,
-              background: isReady ? '#22C55E' : '#E2E8F0',
-              color: isReady ? '#FFFFFF' : '#94A3B8',
+              background: isReady ? '#22C55E' : '#DCFCE7',
+              color: isReady ? '#FFFFFF' : '#64748B',
               cursor: isReady ? 'pointer' : 'not-allowed',
             }}
           >
@@ -81,8 +81,8 @@ const cardStyle: React.CSSProperties = {
   background: '#FFFFFF',
   borderRadius: 16,
   padding: '28px 20px',
-  border: '1px solid #E2E8F0',
-  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.03)',
+  border: '1.5px solid #BBF7D0',
+  boxShadow: '0 2px 8px rgba(34, 197, 94, 0.05)',
   textAlign: 'center',
   display: 'flex',
   flexDirection: 'column',
@@ -103,7 +103,7 @@ const badgeStyle: React.CSSProperties = {
 const titleStyle: React.CSSProperties = {
   fontSize: 22,
   fontWeight: 800,
-  color: '#0F291E',
+  color: '#1E293B',
   margin: '0 0 6px',
 };
 
@@ -124,13 +124,13 @@ const codeInputStyle = (hasError: boolean): React.CSSProperties => ({
   width: '100%',
   height: 52,
   borderRadius: 12,
-  border: hasError ? '2px solid #EF4444' : '2px solid #CBD5E1',
-  background: '#F8FAF9',
+  border: hasError ? '2px solid #EF4444' : '2px solid #86EFAC',
+  background: '#F0FDF4',
   fontSize: 20,
   fontWeight: 800,
   letterSpacing: 4,
   textAlign: 'center',
-  color: '#0F291E',
+  color: '#1E293B',
   outline: 'none',
   textTransform: 'uppercase',
   boxSizing: 'border-box',
