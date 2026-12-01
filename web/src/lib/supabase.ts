@@ -116,10 +116,13 @@ export async function ensureSupabaseClient(): Promise<SupabaseClient | null> {
   }
 
   pendingInitPromise = (async () => {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
     try {
       const response = await fetch(`${API_URL}/api/auth/config`, {
         method: 'GET',
         headers: { Accept: 'application/json' },
+        signal: controller?.signal,
       });
       if (!response.ok) return null;
 
@@ -131,6 +134,7 @@ export async function ensureSupabaseClient(): Promise<SupabaseClient | null> {
     } catch {
       return null;
     } finally {
+      if (timeoutId) clearTimeout(timeoutId);
       pendingInitPromise = null;
     }
   })();

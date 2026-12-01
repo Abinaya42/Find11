@@ -1,4 +1,8 @@
 ﻿import 'dotenv/config';
+import dotenv from 'dotenv';
+import path from 'path';
+dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
+
 import express from 'express';
 import { createServer } from 'http';
 import { Server as SocketIOServer } from 'socket.io';
@@ -13,6 +17,7 @@ import { createAuthRouter } from './routes/auth';
 import { createRoomsRouter } from './routes/rooms';
 import { createUsersRouter } from './routes/users';
 import { createFeedbackRouter } from './routes/feedback';
+import { getPublicSupabaseConfig } from './lib/supabase';
 
 const prisma = new PrismaClient({
   log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
@@ -113,6 +118,13 @@ async function ensureDatabaseSchema(): Promise<void> {
 }
 
 ensureDatabaseSchema().finally(() => {
+  const sbConfig = getPublicSupabaseConfig();
+  if (sbConfig.configured) {
+    console.log('✅ Supabase Auth configured:', sbConfig.supabaseUrl);
+  } else {
+    console.warn('⚠️ Supabase Auth not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY in server/.env or Render Environment.');
+  }
+
   httpServer.listen(PORT, () => {
     console.log(`🚀 Guess 11 server running on port ${PORT}`);
     console.log(`   Health: http://localhost:${PORT}/health`);
